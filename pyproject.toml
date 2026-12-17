@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "open-mcs-v2g-thermal-audit"
+version = "0.1.0"
+description = "Open-data 33 kV megawatt charging hub, GFM BESS, IEC 60076-7 transformer thermal recovery, and FCA curtailment audit"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pandapower>=3.0.0",
+    "simbench>=1.5.0",
+    "scipy>=1.11.0",
+    "pandas>=2.0.0",
+    "numpy>=1.26.0",
+    "matplotlib>=3.8.0",
+    "networkx>=3.0",
+    "requests>=2.31.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["pipeline*", "data*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

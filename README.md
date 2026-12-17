@@ -1,0 +1,96 @@
+# open-mcs-v2g-thermal-audit
+
+**Open-Data 33 kV Megawatt Charging Hub (`MCS 3.2 >= 1 MW`), Grid-Forming (GFM) BESS, IEC 60076-7 Transformer Thermal Recovery, and Flexible Connection Agreement (FCA) Audit**
+
+This repository houses a cleanroom, vendor-neutral power-systems research workspace connecting bulk transmission/sub-transmission system strength and IEC 60076-7 transformer insulation aging to heavy-duty Megawatt Charging System (`MCS 3.2`), commercial depot V2G/G2V scheduling, and non-firm Flexible Connection Agreement (FCA) economics.
+
+---
+
+## Research Scope
+
+### Primary Focus — Anchor Bet 1 (`33 kV` MCS Hub Thermal Recovery & FCA Economics)
+- **Corridor Splitting & Electrical Decoupling:** Evaluate single-point vs. split `33 kV` megawatt charging hubs (`MCS 3.2 >= 1 MW` highway posts and nocturnal depots) and `500 kW` commercial DC fast-charging cabinets across electrically coupled (`|Z_ik / Z_ii| >= 0.20`) and decoupled (`|Z_ik / Z_ii| < 0.05`) `132/33 kV` buses, including GFM BESS reactive voltage support (`0.95` leading PF).
+- **Thermal-Stability Hand-Off (`IEC 60076-7`):** Quantify nocturnal top-oil cooling recovery across diurnal heavy-duty charging duty cycles relative to flat 24/7 baseloads on `N-1` `25 MVA` zone transformers (`K_recharge <= 0.98`, bubbling limits, Kraft `98 deg C` and thermally upgraded paper `110 deg C` aging).
+- **FCA Curtailment & Dual-Asset Aging Indifference Frontier:** Model MITNETZ-style FCA constraints (scheduled ramp-rate limits and winter Dunkelflaute minimum-import entitlements) alongside parametric EV battery wear bounds (`$118–$300/kWh`, linear BDM vs. nonlinear `wAh` wear models) to identify break-even deferral economics against `N-1` substation transformer upgrades.
+
+### Downstream Interface Hook — Anchor Bet 2 (Blind `[P, Q, V]` Grid Stiffness Estimation)
+- `pipeline/telemetry_export.py` defines a standardized `[timestamp, bus_id, p_mw, q_mvar, v_pu, k_trafo]` schema designed for downstream output-only `N4SID-Kalman` state and grid-stiffness estimation across `OCPP 2.1` and `ISO 15118-20` metering boundaries (`DC_BPT`, `AC_BPT_DER`, `V2G-Split`) where utility `Y_bus` matrices and behind-the-meter site loads are unobservable.
+
+### Explicitly Out of Scope
+- Residential LV (`415 V`) Volt-VAR / Volt-Watt saturation and Time-of-Use rebound replication.
+- Full agent-based spatio-temporal travel/mobility simulation.
+- Sub-cycle electromagnetic transient (EMT / PSCAD) fault-current and protection-relay design (this repo enforces the steady-state/RMS passive-model boundary gate when converter capacity exceeds `30%` of local short-circuit capacity `S_sc`, flagging EMT modeling as the mandatory downstream check).
+- LaTeX monograph typesetting or manuscript build pipelines.
+
+---
+
+## Open-Data & Reproducibility Policy
+
+1. **100% Public Open-Data Benchmarks Only:** Every network model, load trace, charging profile, tariff structure, and standard parameter used in this repository must come exclusively from publicly documented open benchmarks and peer-reviewed or regulatory sources:
+   - `egrimod-nem` synthetic Australian NEM transmission backbone
+   - AEMO MMSDM 2017 public half-hourly demand intervals
+   - CSIRO / ARENA National LV Feeder Taxonomy (`Network R`)
+   - CIGRE LV and MV benchmark networks, IEEE 118-bus and IEEE 300-bus test systems
+   - `SimBench` and TUM-EMT Open Energy Data Collection synthetic European grids
+   - Published open-access dynamic uni-/bidirectional EV charging datasets and public `Caltech ACN-Data` traces
+   - Public regulatory documents and technical standards (`IEC 60076-7:2018`, `VDE-AR-N 4110`, `CSIP-AUS`, `OCPP 2.1`, `ISO 15118-20`)
+2. **Strict Separation from Proprietary Information:** Zero proprietary employer or OEM telemetry, internal hardware specifications, confidential field logs, private siting tools, or branded product identifiers may enter this repository, its commit history, its datasets, or derived manuscripts.
+3. **Two-Tier Citation Discipline:** External literature leads, dataset licenses, and regulatory numbers tracked in [`plan/verified_sources.md`](plan/verified_sources.md) must pass primary-source live verification before being cited or hard-coded into simulation sweeps.
+4. **Deterministic Verification:** All core helpers, dataset manifests, schema contracts, and physics assertions must be covered by reproducible unit tests in `tests/`.
+
+---
+
+## Verified Published Baselines
+
+1. C. O. Ondieki and T. Lu, *"Enabling Equitable EV Charger Deployment in Berlin with Multi-Objective Geospatial Optimization,"* *Proc. 2025 IEEE International Conference on Emerging Trends in Engineering and Computing (ETECOM)*, 2025. DOI: [`10.1109/ETECOM66111.2025.11318989`](https://doi.org/10.1109/ETECOM66111.2025.11318989)
+2. C. O. Ondieki and T. Lu, *"In a CIGRE MV Benchmark Redispatch Audit, Operating State Dominates Event Magnitude for Voltage-Limit Violations,"* *Proc. 2026 IEEE International Conference on Emerging Trends in Engineering and Computing (ETECOM)*, pp. 1002–1007, 2026. DOI: [`10.1109/ETECOM71863.2026.11811307`](https://doi.org/10.1109/ETECOM71863.2026.11811307)
+
+---
+
+## Repository Layout
+
+```text
+open-mcs-v2g-thermal-audit/
+├── README.md                              # Project scope, Open-Data & Reproducibility Policy, baselines
+├── pyproject.toml                         # Python >=3.11 package & dependency manifest
+├── .gitignore                             # Ignore venvs, raw downloads, caches, temp outputs
+├── Makefile                               # setup, test, audit, plots, clean targets
+├── plan/
+│   ├── v2g_g2v_research_roadmap.md        # Cleanroom multi-tier V2G/G2V strategic roadmap
+│   └── verified_sources.md                # Live-check tracker for Day 2-3 sources & DOIs
+├── data/
+│   ├── .gitkeep
+│   └── fetch_open_data.py                 # Public open-benchmark manifest & verification status
+├── pipeline/
+│   ├── __init__.py
+│   ├── grid_common.py                     # Z_bus/SCR screening constants & PF reactive math
+│   ├── ev_duty_cycles.py                  # MCS/depot duty-cycle & FCA/wear config definitions
+│   ├── ev_hub_split_audit.py              # Week-2 stub: 33 kV coupled vs. decoupled split AC audit
+│   ├── ev_trafo_thermal_fca_audit.py      # Week-3 stub: IEC 60076-7 thermal + FCA + wear frontier
+│   └── telemetry_export.py                # Anchor Bet 2 interface contract [timestamp, bus_id, p_mw, q_mvar, v_pu, k_trafo]
+├── scripts/
+│   └── .gitkeep                           # Publication figure generation scripts (Week 4)
+├── results/
+│   └── .gitkeep                           # Reproducible audit CSV/JSON outputs
+└── tests/
+    ├── __init__.py
+    └── test_physics_reproducibility.py    # Deterministic physics, policy & schema verification tests
+```
+
+---
+
+## Quickstart
+
+```bash
+# 1. Create isolated Python 3.12 environment via uv and install editable package + dev tools
+make setup
+
+# 2. Run deterministic unit tests
+make test
+
+# 3. Inspect registered public open-data benchmark manifest
+python data/fetch_open_data.py --list
+
+# 4. Run pipeline audit entrypoints (full AC & thermal solvers landing in Weeks 2-3)
+make audit
+```
