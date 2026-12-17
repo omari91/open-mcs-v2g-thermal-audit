@@ -2,6 +2,8 @@
 
 **Policy:** Every external paper, dataset license, regulatory rule, and numerical assumption used in `open-mcs-v2g-thermal-audit` must be primary-source verified here before citation in a manuscript or final parameter locking. No proprietary OEM or employer sources are permitted.
 
+> **Source Hygiene Filter:** Secondary trade/crypto blogs, vendor marketing pages, and unverified social/media summaries are deliberately excluded from this ledger. Only peer-reviewed publications, arXiv preprints, institutional technical reports, and primary statutory/regulatory texts are promoted to `PENDING LIVE-CHECK`.
+
 ---
 
 ## Table 1 — Repo-Verified Anchors (`VERIFIED`)
@@ -30,6 +32,23 @@ These six priority clusters gate Week 2–3 parameter locks (`FCA` caps, EV wear
 | `[23]` | Cost of EV battery wear due to V2G application (galvanostatic vs. driving wear) | https://www.researchgate.net/publication/308834821_Cost_of_EV_battery_wear_due_to_vehicle_to_grid_application | `PENDING LIVE-CHECK` | Exact DOI, authors, venue, `$ / kWh` throughput wear equations, and calendar vs. cycling attribution. |
 | `[30]` | High-temporal-resolution uni-/bidirectional & dynamic EV charging dataset | https://www.researchgate.net/publication/393576646_High-temporal-resolution_dataset_of_uni-_bidirectional_and_dynamic_electric_vehicle_charging_profiles | `PENDING LIVE-CHECK` | Direct open repository link (Zenodo/Figshare/GitHub), data license (`CC-BY-4.0` / MIT), sampling rate, and `[P, Q, V]` / step-delay fields. |
 | `[40]` | `TUM-EMT Open Energy Data Collection` & `SimBench` European MV/HV grids | https://collab.dvb.bayern/spaces/TUMenmantech/pages/557810667/TUM-EMT+Open+Energy+Data+Collection and https://simbench.de | `PENDING LIVE-CHECK` | Open license compatibility, `20 kV`/`33 kV`/`110 kV` HV-MV transformer nominal MVA ratings, and time-series load/RES profiles for cross-regional validation alongside `egrimod-nem`. |
+
+---
+
+## Table 2B — New 2025–2026 Primary Research & Regulatory Queue (`PENDING LIVE-CHECK`)
+
+| Lead ID | Topic / Role in Pipeline | Primary Source URL / Reference | Status | Specific Claims, Equations & Texts to Verify |
+| --- | --- | --- | --- | --- |
+| `[M1]` | `SLP (E1–E4)` evidence grading, `GRST (R1–R5)` stress test, and 18/42 missing operational couplings | https://www.mdpi.com/2071-1050/18/23/12320 | `PENDING LIVE-CHECK` | Exact authors, *MDPI Sustainability* `18(23), 12320` (Dec 2026), exact definition of `E1–E4` tiers, `R1–R5` regimes, and the 18/42 unrepresented couplings. |
+| `[M2]` | Closed-loop PCC M&V interval variance and conservative capacity qualification ($C_{L,k}$) | https://www.mdpi.com/2227-9717/14/23/3803/pdf | `PENDING LIVE-CHECK` | Exact authors, *MDPI Processes* `14(23), 3803` (2026), derivation of $\sigma_{\Delta P,t}^2$ covariance term, $C_{L,k}$ formula, and block-bootstrapping procedure. |
+| `[A1]` | AI data centres & electrical grid integration review (transient & power-architecture taxonomy) | https://arxiv.org/abs/2610.09060 | `PENDING LIVE-CHECK` | Author roster, GPU idle-floor swing ranges (`20–25%`), `4C–6C` ride-through assumptions, and UPS/BESS/generator layering bounds. |
+| `[A2]` | Critical review of AI data-centre grid integration (hybrid `20%` flywheel + `80%` LFP, hybrid `RL + MILP`) | https://arxiv.org/abs/2603.00415 | `PENDING LIVE-CHECK` | Author roster, hybrid flywheel+LFP `-45%` fade claim, flywheel cost/cycle ranges (`4–20 ms`, `100,000+` cycles), and `RL + MILP` `30–50%` / `10–25%` uplift bounds. |
+| `[E1]` | `EPRI DCFlex` & `Flex MOSAIC` (Mar 2026) load flexibility metrics | https://restservice.epri.com/publicattachment/98143 | `PENDING LIVE-CHECK` | Official `Flex MOSAIC` metric definitions (`magnitude, timing, duration, frequency`) and Duke `0.25–1%` curtailment-to-headroom methodology. |
+| `[I1]` | `IEA` *Vehicle-to-Grid Technology* (May 2026) & `E.DSO` V2G Technical Paper (2025) | https://www.iea.org/reports/vehicle-to-grid-technology and https://www.edsoforsmartgrids.eu/content/uploads/2025/05/250327_e.dso_tf2_v2g_paper_v2.1.pdf | `PENDING LIVE-CHECK` | Exact EU/UK smart & V2G peak-load reduction (`6–15%`), `~10%` bidirectional fleet share in Germany, and DSO capex deferral estimates. |
+| `[C1]` | `MaDIoT 3.0` (DER + demand attacks) & Load-Altering Attack (LAA) survey | https://www.researchgate.net/publication/394304737_MaDIoT_30_Assessment_of_Attacks_to_Distributed_Energy_Resources_and_Demand_in_a_Power_System and https://www.researchgate.net/publication/390902819_Survey_of_Load-Altering_Attacks_Against_Power_Grids_Attack_Impact_Detection_and_Mitigation | `PENDING LIVE-CHECK` | Exact DOIs, authors, `500 MW` synchronized switching RoCoF simulation parameters, and `CVE-2022-0878` Brokenwire technical details. |
+| `[C2]` | Supply-side DER inverter security (`CCS 2026`) & EV charging cyber segmentation (`PSCC EPFL`) | https://molzahn.github.io/pubs/raymaker_talkington_ryu_asiamah_abukhousa_ashebo_chhotaray_molzahn_li_zonouz_beyah-ccs2026.pdf and https://pscc.epfl.ch/modules/request.php?module=oc_program&action=summary.php&id=123 | `PENDING LIVE-CHECK` | Full paper bibliographic details, network segmentation models for German EVSE topologies, and inverter attack vectors. |
+| `[R1]` | `NERC` Level 3 Essential Action Alert (May 4, 2026), July 22, 2026 PJM ~3 GW fault, and Texas SB 6 ride-through | Official `nerc.com`, `pjm.com`, and Texas PUC/statute primary publications (URLs to be resolved during live check) | `PENDING LIVE-CHECK` | Exact text of all 7 Essential Actions, August 3 / end-2026 milestones, net MW disconnect (`~3,869 MW`), `"Computational Load Entity"` registration status, and Aug 1, 2026 SB 6 text. |
+| `[R2]` | EU Grids Package (`COM(2025) 1005`), Cambridge *EJRR*, and Germany `EnEfG §11` / `§12(2c) EnWG` / Berlin heat plan | https://www.cambridge.org/core/journals/european-journal-of-risk-regulation/article/governing-the-unmeasured-load-hyperscale-data-centres-systemic-risk-and-the-assessmentmanagement-gap-in-eu-law/E24C3F466B44826824D3E35301D0D2CC and official EUR-Lex / Bundesnetzagentur / BMWK texts | `PENDING LIVE-CHECK` | Exact `COM(2025) 1005` / Permitting Directive clocks (`3–6` months), `EnEfG §11` ERF schedule (`10%/15%/20%`), `PUE <= 1.2`, amendment status, Berlin `25–60 deg C` vs. `80–120 deg C` heat-plan data, and `57%` `§12(2c)` controllability figure. |
 
 ---
 

@@ -8,10 +8,11 @@ This repository houses a cleanroom, vendor-neutral power-systems research worksp
 
 ## Research Scope
 
-### Primary Focus — Anchor Bet 1 (`33 kV` MCS Hub Thermal Recovery & FCA Economics)
-- **Corridor Splitting & Electrical Decoupling:** Evaluate single-point vs. split `33 kV` megawatt charging hubs (`MCS 3.2 >= 1 MW` highway posts and nocturnal depots) and `500 kW` commercial DC fast-charging cabinets across electrically coupled (`|Z_ik / Z_ii| >= 0.20`) and decoupled (`|Z_ik / Z_ii| < 0.05`) `132/33 kV` buses, including GFM BESS reactive voltage support (`0.95` leading PF).
-- **Thermal-Stability Hand-Off (`IEC 60076-7`):** Quantify nocturnal top-oil cooling recovery across diurnal heavy-duty charging duty cycles relative to flat 24/7 baseloads on `N-1` `25 MVA` zone transformers (`K_recharge <= 0.98`, bubbling limits, Kraft `98 deg C` and thermally upgraded paper `110 deg C` aging).
-- **FCA Curtailment & Dual-Asset Aging Indifference Frontier:** Model MITNETZ-style FCA constraints (scheduled ramp-rate limits and winter Dunkelflaute minimum-import entitlements) alongside parametric EV battery wear bounds (`$118–$300/kWh`, linear BDM vs. nonlinear `wAh` wear models) to identify break-even deferral economics against `N-1` substation transformer upgrades.
+### Primary Focus — Anchor Bet 1 (`33 kV` Large-Load & MCS Hub Thermal Recovery, PCC M&V & FCA Economics)
+- **Corridor Splitting & Electrical Decoupling:** Evaluate single-point vs. split `33 kV` heavy-duty megawatt charging hubs (`MCS 3.2 >= 1 MW` highway posts and nocturnal depots) and `500 kW` commercial DC fast-charging cabinets across electrically coupled (`|Z_ik / Z_ii| >= 0.20`) and decoupled (`|Z_ik / Z_ii| < 0.05`) `132/33 kV` buses, including GFM BESS reactive voltage support (`0.95` leading PF).
+- **Cross-Sector Thermal & Archetype Comparison (`IEC 60076-7`):** Compare diurnal `MCS`/depot charging duty cycles against flat `24/7` (`1_Flat20MW_DC_Ref`) and pulsed AI training workloads (`5_AI_DC_Pulsed_Hybrid_BESS` with optional `EnEfG §11` heat-pump electrical uplift) on the same `N-1` `25 MVA` zone transformer (`K_recharge <= 0.98`, bubbling limits, Kraft `98 deg C` and thermally upgraded paper `110 deg C` aging).
+- **Closed-Loop PCC M&V Qualification:** Qualify curtailed capacity at the Point of Common Coupling (`pipeline/telemetry_export.py`) using `pcc_delta_power_variance(...)` (baseline-meter covariance propagation) and `conservative_capacity_bound(...)` ($C_{L,k}$) across `GRST R1–R5` stress regimes at `SLP Tier E2` (with `E3 HIL/PHIL` & EMT flagged above `30%` converter-to-`S_sc`, plus cyber-physical `MaDIoT 3.0` linkage for coupled VPP herd shocks).
+- **FCA Curtailment & Hybrid Storage / Wear Indifference Frontier:** Model MITNETZ-style FCA constraints (scheduled ramp-rate limits and winter Dunkelflaute minimum-import entitlements) alongside EV battery wear bounds (`$118–$300/kWh`, linear BDM vs. nonlinear `wAh`, and optimal-SoC life-extension counter-evidence) plus a `20%` kinetic flywheel + `80%` LFP hybrid smoothing sensitivity.
 
 ### Downstream Interface Hook — Anchor Bet 2 (Blind `[P, Q, V]` Grid Stiffness Estimation)
 - `pipeline/telemetry_export.py` defines a standardized `[timestamp, bus_id, p_mw, q_mvar, v_pu, k_trafo]` schema designed for downstream output-only `N4SID-Kalman` state and grid-stiffness estimation across `OCPP 2.1` and `ISO 15118-20` metering boundaries (`DC_BPT`, `AC_BPT_DER`, `V2G-Split`) where utility `Y_bus` matrices and behind-the-meter site loads are unobservable.
@@ -64,10 +65,10 @@ open-mcs-v2g-thermal-audit/
 ├── pipeline/
 │   ├── __init__.py
 │   ├── grid_common.py                     # Z_bus/SCR screening constants & PF reactive math
-│   ├── ev_duty_cycles.py                  # MCS/depot duty-cycle & FCA/wear config definitions
+│   ├── ev_duty_cycles.py                  # Scenarios, GRST/SLP tiers, FCA, hybrid storage & wear configs
 │   ├── ev_hub_split_audit.py              # Week-2 stub: 33 kV coupled vs. decoupled split AC audit
 │   ├── ev_trafo_thermal_fca_audit.py      # Week-3 stub: IEC 60076-7 thermal + FCA + wear frontier
-│   └── telemetry_export.py                # Anchor Bet 2 interface contract [timestamp, bus_id, p_mw, q_mvar, v_pu, k_trafo]
+│   └── telemetry_export.py                # Anchor Bet 2 schema + closed-loop PCC M&V helpers
 ├── scripts/
 │   └── .gitkeep                           # Publication figure generation scripts (Week 4)
 ├── results/

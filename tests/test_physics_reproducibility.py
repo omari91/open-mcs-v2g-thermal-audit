@@ -5,7 +5,16 @@ from pathlib import Path
 import unittest
 
 from data.fetch_open_data import OPEN_DATA_SOURCES, list_sources
-from pipeline.ev_duty_cycles import BatteryWearSweep, FCAConfig, SCENARIO_IDS, build_duty_cycle_profile
+from pipeline.ev_duty_cycles import (
+    GRST_REGIMES,
+    REPO_TARGET_SLP_TIER,
+    SCENARIO_IDS,
+    SLP_EVIDENCE_TIERS,
+    BatteryWearSweep,
+    FCAConfig,
+    HybridStorageConfig,
+    build_duty_cycle_profile,
+)
 from pipeline.ev_hub_split_audit import run_ev_hub_split_audit
 from pipeline.ev_trafo_thermal_fca_audit import run_trafo_thermal_fca_audit
 from pipeline.grid_common import (
@@ -20,8 +29,11 @@ from pipeline.grid_common import (
     q_from_p_pf,
 )
 from pipeline.telemetry_export import (
+    DEFAULT_MV_CONFIDENCE_Z,
     TELEMETRY_COLUMNS,
     TelemetryRecord,
+    conservative_capacity_bound,
+    pcc_delta_power_variance,
     validate_telemetry_header,
 )
 
@@ -70,7 +82,25 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
         self.assertIn("`VERIFIED`", sources_text)
         self.assertIn("`PENDING LIVE-CHECK`", sources_text)
 
-        for lead_id in ("[3]", "[7]", "[10]", "[18]", "[23]", "[30]", "[40]"):
+        for lead_id in (
+            "[3]",
+            "[7]",
+            "[10]",
+            "[18]",
+            "[23]",
+            "[30]",
+            "[40]",
+            "[M1]",
+            "[M2]",
+            "[A1]",
+            "[A2]",
+            "[E1]",
+            "[I1]",
+            "[C1]",
+            "[C2]",
+            "[R1]",
+            "[R2]",
+        ):
             with self.subTest(lead_id=lead_id):
                 self.assertIn(lead_id, sources_text)
 
@@ -119,8 +149,21 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
                 "2_MCS_Day_Peak",
                 "3_Depot_G2V_Night",
                 "4_MCS_V2G_BESS_FCA",
+                "5_AI_DC_Pulsed_Hybrid_BESS",
             ),
         )
+        self.assertEqual(len(GRST_REGIMES), 5)
+        self.assertEqual(
+            SLP_EVIDENCE_TIERS,
+            (
+                "E1_Uncalibrated_Sim",
+                "E2_Calibrated_Trace_AC_ODE",
+                "E3_HIL_PHIL",
+                "E4_Live_Field",
+            ),
+        )
+        self.assertEqual(REPO_TARGET_SLP_TIER, "E2_Calibrated_Trace_AC_ODE")
+
         cfg = FCAConfig()
         self.assertEqual(cfg.k_recharge_cap, 0.98)
         self.assertEqual(cfg.target_n1_loading_pct, 95.0)
@@ -130,6 +173,13 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
         wear = BatteryWearSweep()
         self.assertEqual(wear.cost_usd_per_kwh_bounds, (118.0, 300.0))
         self.assertEqual(wear.models, ("linear_bdm", "nonlinear_wah"))
+        self.assertTrue(wear.include_optimal_soc_life_extension)
+        self.assertEqual(wear.optimal_soc_life_extension_pct_max, 9.0)
+
+        hybrid = HybridStorageConfig()
+        self.assertAlmostEqual(hybrid.flywheel_power_share + hybrid.lfp_power_share, 1.0, places=9)
+        self.assertEqual(hybrid.lfp_fade_reduction_pct_bounds, (0.0, 45.0))
+        self.assertEqual(hybrid.ups_layer_chemistry, "na_ion_nfpp")
 
     def test_telemetry_export_contract(self) -> None:
         self.assertEqual(
@@ -149,6 +199,44 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
             k_trafo=0.945,
         )
         self.assertEqual(tuple(rec.as_dict().keys()), TELEMETRY_COLUMNS)
+
+    def test_closed_loop_mv_variance_and_capacity_bound(self) -> None:
+        # Zero covariance: 3^2 + 4^2 = 25.0
+        self.assertAlmostEqual(pcc_delta_power_variance(3.0, 4.0, 0.0), 25.0, places=9)
+        # Positive covariance reduces net variance: 3^2 + 4^2 - 2*6 = 13.0
+        self.assertAlmostEqual(pcc_delta_power_variance(3.0, 4.0, 6.0), 13.0, places=9)
+        # Negative covariance increases net variance: 3^2 + 4^2 - 2*(-6) = 37.0
+        self.assertAlmostEqual(pcc_delta_power_variance(3.0, 4.0, -6.0), 37.0, places=9)
+        # Perfect positive correlation floors cleanly at 0.0
+        self.assertAlmostEqual(pcc_delta_power_variance(3.0, 3.0, 9.0), 0.0, places=12)
+
+        for args in (
+            (-1.0, 1.0, 0.0),
+            (1.0, -0.1, 0.0),
+            (3.0, 4.0, 12.1),  # violates |Cov| <= sigma_base * sigma_meter
+            (3.0, 4.0, -12.1),
+            (math.nan, 1.0, 0.0),
+            (1.0, 1.0, math.inf),
+        ):
+            with self.subTest(args=args):
+                with self.assertRaises(ValueError):
+                    pcc_delta_power_variance(*args)
+
+        # Conservative lower capacity bound C_{L,k} = max[0, C_del - z * sigma_C]
+        expected = 5.0 - DEFAULT_MV_CONFIDENCE_Z * 1.0
+        self.assertAlmostEqual(conservative_capacity_bound(5.0, 1.0), expected, places=9)
+        # Floored at 0.0 when penalty exceeds delivered capacity
+        self.assertEqual(conservative_capacity_bound(1.0, 1.0), 0.0)
+
+        for args in (
+            (5.0, -0.5, DEFAULT_MV_CONFIDENCE_Z),
+            (5.0, 0.5, -1.0),
+            (math.nan, 1.0, 1.0),
+            (5.0, math.inf, 1.0),
+        ):
+            with self.subTest(args=args):
+                with self.assertRaises(ValueError):
+                    conservative_capacity_bound(*args)
 
     def test_future_week_stubs_raise_not_implemented(self) -> None:
         with self.assertRaises(NotImplementedError):
