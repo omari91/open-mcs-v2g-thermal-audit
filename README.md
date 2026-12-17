@@ -13,9 +13,10 @@ This repository houses a cleanroom, vendor-neutral power-systems research worksp
 - **Cross-Sector Thermal & Archetype Comparison (`IEC 60076-7`):** Compare diurnal `MCS`/depot charging duty cycles against flat `24/7` (`1_Flat20MW_DC_Ref`) and pulsed AI training workloads (`5_AI_DC_Pulsed_Hybrid_BESS` with optional `EnEfG §11` heat-pump electrical uplift) on the same `N-1` `25 MVA` zone transformer (`K_recharge <= 0.98`, bubbling limits, Kraft `98 deg C` and thermally upgraded paper `110 deg C` aging).
 - **Closed-Loop PCC M&V Qualification:** Qualify curtailed capacity at the Point of Common Coupling (`pipeline/telemetry_export.py`) using `pcc_delta_power_variance(...)` (baseline-meter covariance propagation) and `conservative_capacity_bound(...)` ($C_{L,k}$) across `GRST R1–R5` stress regimes at `SLP Tier E2` (with `E3 HIL/PHIL` & EMT flagged above `30%` converter-to-`S_sc`, plus cyber-physical `MaDIoT 3.0` linkage for coupled VPP herd shocks).
 - **FCA Curtailment & Hybrid Storage / Wear Indifference Frontier:** Model MITNETZ-style FCA constraints (scheduled ramp-rate limits and winter Dunkelflaute minimum-import entitlements) alongside EV battery wear bounds (`$118–$300/kWh`, linear BDM vs. nonlinear `wAh`, and optimal-SoC life-extension counter-evidence) plus a `20%` kinetic flywheel + `80%` LFP hybrid smoothing sensitivity.
+- **Layer 1 (G2V) vs. Layer 2 (V2G + `IEC 60076-7`) Peer-Review Validation Benchmark:** Quantify linear `Z_bus` triage clearance rates, linear-vs-Newton-Raphson `(P, Q)` / `Q(V)` droop drift, and incremental V2G hosting capacity unlocked before voltage or `IEC 60076-7` thermal cool-down limits bind (`pipeline/ev_hub_split_audit.py`).
 
 ### Downstream Interface Hook — Anchor Bet 2 (Blind `[P, Q, V]` Grid Stiffness Estimation)
-- `pipeline/telemetry_export.py` defines a standardized `[timestamp, bus_id, p_mw, q_mvar, v_pu, k_trafo]` schema designed for downstream output-only `N4SID-Kalman` state and grid-stiffness estimation across `OCPP 2.1` and `ISO 15118-20` metering boundaries (`DC_BPT`, `AC_BPT_DER`, `V2G-Split`) where utility `Y_bus` matrices and behind-the-meter site loads are unobservable.
+- `pipeline/telemetry_export.py` defines a standardized `[timestamp, bus_id, p_mw, q_mvar, v_pu, k_trafo]` schema designed for downstream output-only `N4SID-Kalman` state and grid-stiffness estimation across `OCPP 2.1` and `ISO 15118-20` metering boundaries (`DC_BPT`, `AC_BPT_DER`, `V2G-Split`) where utility `Y_bus` matrices and behind-the-meter site loads are unobservable (targeting open-source protocol stacks `SwitchEV/iso15118`, `EVerest/libiso15118`, and `mobilityhouse/ocpp` per [`plan/verified_sources.md`](plan/verified_sources.md)).
 
 ### Explicitly Out of Scope
 - Residential LV (`415 V`) Volt-VAR / Volt-Watt saturation and Time-of-Use rebound replication.
@@ -66,7 +67,7 @@ open-mcs-v2g-thermal-audit/
 │   ├── __init__.py
 │   ├── grid_common.py                     # Z_bus/SCR screening constants & PF reactive math
 │   ├── ev_duty_cycles.py                  # Scenarios, GRST/SLP tiers, FCA, hybrid storage & wear configs
-│   ├── ev_hub_split_audit.py              # Week-2 stub: 33 kV coupled vs. decoupled split AC audit
+│   ├── ev_hub_split_audit.py              # Layer 1/2 drift/hosting metrics & Week-2 AC split stub
 │   ├── ev_trafo_thermal_fca_audit.py      # Week-3 stub: IEC 60076-7 thermal + FCA + wear frontier
 │   └── telemetry_export.py                # Anchor Bet 2 schema + closed-loop PCC M&V helpers
 ├── scripts/

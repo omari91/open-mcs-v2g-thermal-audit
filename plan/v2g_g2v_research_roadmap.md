@@ -116,6 +116,14 @@ The cross-hierarchy monograph foundation—spanning resistive low-voltage (LV) f
 2. **Months 6–18 (Anchor Bet 2 — Core Technical Moat):** Blind `N4SID-Kalman` `[P, Q, V]` stiffness/`R_X` estimator calibrated on open dynamic EV charging profiles `[30]` across `OCPP 2.1` / `ISO 15118-20` measurement gaps (**Gaps 2 & 7**).
 3. **Years 2–4 (Selective Fusion):** Combine the blind edge estimator and `33 kV` FCA/thermal limits with `T_i(K)` impedance-weighted VPP herd-shock dispatch on `SimBench` + `egrimod-nem` (**Gap 3**, linking back to `ETECOM 2025` geospatial siting).
 
+### Layer 1 vs. Layer 2 Peer-Review Validation Protocol
+To satisfy peer-review critique on static admittance screening vs. bidirectional inverter/thermal physics, Anchor Bet 1 executes a side-by-side **Layer 1 (Unidirectional G2V baseline)** vs. **Layer 2 (Bidirectional V2G/G2V + `IEC 60076-7` thermal guard)** ablation on the exact same test feeder (`pipeline/ev_hub_split_audit.py`):
+- **Test 1 — Static `Y_bus` vs. Time-Dependent V2G Sign Flip:** Pair grounded `Z_bus` sensitivities with bidirectional time-coupled Dynamic Operating Envelopes (midday solar + V2G overvoltage vs. evening G2V undervoltage).
+- **Test 2 — Nonlinear `(P, Q)` / `Q(V)` Droop Drift vs. Linear Triage:** Benchmark fast linear `Z_bus` Tier-1 screening directly against full `pandapower` AC Newton-Raphson (`VDE-AR-N 4105` / `0.95` leading droop) to quantify exact linear-vs-NR speed-vs-accuracy drift (`max_abs_err`, `rmse`).
+- **Test 3 — Voltage-Safe Thermal Trap (`IEC 60076-7`):** Compare Layer 1 against Layer 2 so voltage-compliant V2G clusters that erase nocturnal cool-down and overheat `33 kV` zone transformers are explicitly caught.
+- **Two Concrete Outputs:** (a) `triage_clearance_rate` (share of requests cleared without full time-series NR within verified drift bounds), and (b) `incremental_v2g_hosting` (`delta_mw`, `delta_pct` unlocked by V2G over G2V before voltage or `IEC 60076-7` thermal limits bind).
+- **Two Confirmed Empirical Literature White Spaces:** (1) zero peer-reviewed field benchmarks currently quantify **joint dispatch of co-located AI data centres and V2G EV depots behind a single POI**, and (2) no independent field datasets isolate **GFM vs. GFL dynamics at hyperscale AI campuses**.
+
 ---
 
 ## 5. Critical Assumptions & Pivot Triggers
@@ -128,6 +136,8 @@ The cross-hierarchy monograph foundation—spanning resistive low-voltage (LV) f
 | **Battery Aging Spread** | No single universal EV battery wear cost (`$/kWh`) holds across LFP/NMC chemistries and climates. | Literature spans `$118–$300/kWh` and linear vs. `wAh` models `[18][23]`. | Solving for **indifference thresholds / Pareto frontiers** insulates papers against falling cell costs or LFP cycle-life gains. |
 | **GFM Credit Timeline** | TSOs restrict counting GFM toward minimum system strength / fault current before ~2033 `[4]`. | Unbalanced fault-current (`1.3–2.0 p.u.`) & legacy protection coordination limits. | Faster international GFM fault-current harmonization pulls forward EMT-coupled MW hub protection research prior to 2030. |
 | **Driver Constraints** | Passenger V2G faces `~40%` SOC floors, `20–30%` plug-in share, and slow smart-meter rollout `[5][25]`. | Empirical mobility surveys (`N=1,196`) & MiSpeL rollout diagnostics. | High autonomous/depot fleet (SAEV/commercial truck) share removes personal range anxiety and expands usable V2G depth. |
+| **Flexibility–Emissions Paradox (`[N1]`, `[N2]`)** | Temporal shifting cuts cost (`2–5%`, `NBER WP 34065`) yet can raise emissions on coal-marginal grids unless dispatched on `LMCE` or hourly matching (`ISO/IEC 21031:2024`). | Price-only (`LMP`) arbitrage reinforces baseload fossil units where clean supply is scarce (`>95th` percentile spikes `[N2]`). | Dispatch and report both `LMP`-cost and Locational Marginal Carbon Emissions (`LMCE`) trajectories across `GRST R1–R5`. |
+| **Perfect-Foresight Forecast Bias (`[N3]`)** | `NLR FY26` (`90654.pdf`) shows perfect-foresight dispatch systematically overstates no-foresight EV managed-charging gains. | Idealized price/arrival foresight ignores stochastic departure/price errors. | Evaluate causal rolling-horizon dispatch alongside perfect-foresight upper bounds. |
 | **Open-Data Cleanroom** | All experiments use strictly public benchmarks (`IEEE / CSIRO / SimBench / AEMO / TUM-EMT / ACN-Data`). | Protects academic reproducibility and avoids any proprietary exposure. | Non-negotiable invariant enforced via CI/unit tests and [`plan/verified_sources.md`](verified_sources.md). |
 
 ---
@@ -145,9 +155,23 @@ The cross-hierarchy monograph foundation—spanning resistive low-voltage (LV) f
 3. `"virtual power plant" "EV" ("Zbus" OR "mutual impedance" OR "Kron") "ramp rate" OR "flexible connection"`
 4. `"geospatial" "EV charging" ("short-circuit ratio" OR "cluster" OR "impedance matrix")`
 
+### Open-Source Protocol & Simulation Toolchain Selection
+- **Adopted for Anchor Bet 2 Protocol Layer:** `SwitchEV/iso15118` (Python, `Apache-2.0`, `ISO 15118-2/-20` `[P1]`), `EVerest/libiso15118` (LF Energy, `Apache-2.0` `[P1]`), and `mobilityhouse/ocpp` (Python, `MIT`, `OCPP 1.6 / 2.0.1 / 2.1` `[P2]`).
+- **Audited & Excluded:** `Martin-P/OpenV2G` (`LGPL` C covering `ISO 15118-2` / `DIN 70121` only; maintainers confirmed `ISO 15118-20` will not be open-sourced), `gajduk/vehicle2grid-dynamic-simulation-PSSE` (commercial `PSS/E` license, 2014 rotor-angle study), and `gajduk/vehicle2grid-stability-analysis` (proprietary `MATLAB` runtime, 2014 rotor-angle study).
+
 ### Cleanroom External Reference Watchlist (`[1]`–`[48]`, Brand-Filtered)
 *(Vendor-specific hardware/press links `[8]`, `[9]`, `[35]`–`[39]`, and `[49]` from exploratory working notes are intentionally excluded from this vendor-neutral public cleanroom repository; see [`plan/verified_sources.md`](verified_sources.md) for live-verification status.)*
 
+- `[P1]` `SwitchEV/iso15118` & `EVerest/libiso15118` (`Apache-2.0` `ISO 15118-2/-20`): https://github.com/SwitchEV/iso15118 and https://github.com/EVerest/libiso15118
+- `[P2]` `mobilityhouse/ocpp` (`MIT` Python `OCPP 1.6 / 2.0.1 / 2.1`): https://github.com/mobilityhouse/ocpp
+- `[N1]` `NBER WP 34065` (Knittel, Senga, & Wang, Jul 2025 — flexibility–emissions paradox): https://www.nber.org/papers/w34065
+- `[N2]` `NSF PAR 10681925` (*Price as a Proxy for Marginal Carbon Emissions* — `LMCE` vs. `LMP`): https://par.nsf.gov/servlets/purl/10681925
+- `[N3]` `NLR FY26` (`90654.pdf` — perfect-foresight vs. no-foresight bias in EV managed charging): https://docs.nlr.gov/docs/fy26osti/90654.pdf
+- `[A3]` `arXiv:2604.18392` (Composite GFL inverter control under millisecond query transients): https://arxiv.org/pdf/2604.18392
+- `[A4]` `arXiv:2606.25095` & `OCP LVDC v1.1` (`800 VDC` LV-PDN $di/dt$ and protection): https://arxiv.org/abs/2606.25095 and https://www.opencompute.org/wp-content/uploads/2026/10/DCF-Power-Distribution-LVDC-white-paper-version-1.1.0.pdf
+- `[A5]` `arXiv:2604.02170` (Dynamic DER coordination `>22x` hosting / `+46%` volatility): https://arxiv.org/abs/2604.02170
+- `[A6]` `arXiv:2611.11791` (`MAC+` 1.8M EV mobility-aware distribution co-expansion): https://arxiv.org/abs/2611.11791
+- `[A7]` `arXiv:2610.34133` (*Smart Charging Without Rebound Peaks*): https://arxiv.org/abs/2610.34133
 - `[M1]` MDPI *Sustainability* `18(23), 12320` (`SLP E1–E4` & `GRST R1–R5`, 18/42 missing operational couplings): https://www.mdpi.com/2071-1050/18/23/12320
 - `[M2]` MDPI *Processes* `14(23), 3803` (Closed-loop PCC M&V uncertainty & $C_{L,k}$ formulation): https://www.mdpi.com/2227-9717/14/23/3803/pdf
 - `[A1]` `arXiv:2610.09060` (*AI Data Centers Meet Electrical Grids*): https://arxiv.org/abs/2610.09060

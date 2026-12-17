@@ -19,6 +19,16 @@
 
 ---
 
+## Table 1B — Verified Open-Source Protocol Toolchains & Audited Exclusions (`VERIFIED (TOOLING)`)
+
+| Ref ID | Repository / Package | License | Status | Decision & Audit Rationale |
+| --- | --- | --- | --- | --- |
+| `[P1]` | `SwitchEV/iso15118` (`https://github.com/SwitchEV/iso15118`) & `EVerest/libiso15118` (`https://github.com/EVerest/libiso15118`) | `Apache-2.0` | `VERIFIED (TOOLING)` | **Adopt (Anchor Bet 2 protocol layer):** Open-source `ISO 15118-2` and bidirectional `ISO 15118-20` stacks (`DC_BPT`, `AC_BPT`). |
+| `[P2]` | `mobilityhouse/ocpp` (`https://github.com/mobilityhouse/ocpp`) | `MIT` (docs `CC BY-ND 4.0`) | `VERIFIED (TOOLING)` | **Adopt (Anchor Bet 2 protocol layer):** Python implementation covering `OCPP 1.6`, `2.0.1`, and `2.1` DER Control & V2X messages. |
+| `EXCLUDED` | `Martin-P/OpenV2G`; `gajduk/vehicle2grid-dynamic-simulation-PSSE`; `gajduk/vehicle2grid-stability-analysis` | `LGPL` C (`OpenV2G`); proprietary `PSS/E` / `MATLAB` (`10.1088/1367-2630/16/11/115011`) | `VERIFIED (TOOLING)` | **Exclude as dependencies:** `OpenV2G` covers `DIN 70121` / `ISO 15118-2` only (maintainers confirmed `ISO 15118-20` will not be open-sourced); `gajduk` repos require commercial `PSS/E` or `MATLAB` for 2014 synchronous rotor-angle studies. |
+
+---
+
 ## Table 2 — Days 2–3 Priority Verification Queue (`PENDING LIVE-CHECK`)
 
 These six priority clusters gate Week 2–3 parameter locks (`FCA` caps, EV wear indifference sweeps, GFM hub limits, and European synthetic grid validation):
@@ -49,6 +59,14 @@ These six priority clusters gate Week 2–3 parameter locks (`FCA` caps, EV wear
 | `[C2]` | Supply-side DER inverter security (`CCS 2026`) & EV charging cyber segmentation (`PSCC EPFL`) | https://molzahn.github.io/pubs/raymaker_talkington_ryu_asiamah_abukhousa_ashebo_chhotaray_molzahn_li_zonouz_beyah-ccs2026.pdf and https://pscc.epfl.ch/modules/request.php?module=oc_program&action=summary.php&id=123 | `PENDING LIVE-CHECK` | Full paper bibliographic details, network segmentation models for German EVSE topologies, and inverter attack vectors. |
 | `[R1]` | `NERC` Level 3 Essential Action Alert (May 4, 2026), July 22, 2026 PJM ~3 GW fault, and Texas SB 6 ride-through | Official `nerc.com`, `pjm.com`, and Texas PUC/statute primary publications (URLs to be resolved during live check) | `PENDING LIVE-CHECK` | Exact text of all 7 Essential Actions, August 3 / end-2026 milestones, net MW disconnect (`~3,869 MW`), `"Computational Load Entity"` registration status, and Aug 1, 2026 SB 6 text. |
 | `[R2]` | EU Grids Package (`COM(2025) 1005`), Cambridge *EJRR*, and Germany `EnEfG §11` / `§12(2c) EnWG` / Berlin heat plan | https://www.cambridge.org/core/journals/european-journal-of-risk-regulation/article/governing-the-unmeasured-load-hyperscale-data-centres-systemic-risk-and-the-assessmentmanagement-gap-in-eu-law/E24C3F466B44826824D3E35301D0D2CC and official EUR-Lex / Bundesnetzagentur / BMWK texts | `PENDING LIVE-CHECK` | Exact `COM(2025) 1005` / Permitting Directive clocks (`3–6` months), `EnEfG §11` ERF schedule (`10%/15%/20%`), `PUE <= 1.2`, amendment status, Berlin `25–60 deg C` vs. `80–120 deg C` heat-plan data, and `57%` `§12(2c)` controllability figure. |
+| `[N1]` | `NBER WP 34065` (Knittel, Senga, & Wang, Jul 2025 — flexibility vs. emissions paradox) | https://www.nber.org/papers/w34065 | `PENDING LIVE-CHECK` | Exact `2–5%` system cost savings (`Mid-Atlantic`, `Texas`, `WECC`), coal-marginal emissions reversal mechanism, and unconstrained capacity-buildout assumptions. |
+| `[N2]` | `NSF PAR 10681925` (*Price as a Proxy for Marginal Carbon Emissions* — `LMCE` vs. `LMP`) | https://par.nsf.gov/servlets/purl/10681925 | `PENDING LIVE-CHECK` | Authors, `LMP` `>95th` percentile emissions spike mechanism, and `LMCE` `64%` emissions reduction vs. `+6.7%` cost trade-off. |
+| `[N3]` | `NLR FY26` (`90654.pdf` — forecasting bias in EV managed charging) | https://docs.nlr.gov/docs/fy26osti/90654.pdf | `PENDING LIVE-CHECK` | Authors, exact perfect-foresight vs. no-foresight comparison across price-responsive EVMC mechanisms. |
+| `[A3]` | Composite GFL inverter control under millisecond AI query transients | https://arxiv.org/pdf/2604.18392 | `PENDING LIVE-CHECK` | Authors, query-transient waveform definitions, and GFL PCC stabilization assumptions. |
+| `[A4]` | `800 VDC` LV-PDN (`arXiv:2606.25095`) & `OCP LVDC v1.1` (Oct 2026) | https://arxiv.org/abs/2606.25095 and https://www.opencompute.org/wp-content/uploads/2026/10/DCF-Power-Distribution-LVDC-white-paper-version-1.1.0.pdf | `PENDING LIVE-CHECK` | Single-stage vs. multi-stage DC-DC converter $di/dt$ bounds and `800 VDC` protection/grounding specs. |
+| `[A5]` | Dynamic DER coordination & hosting-capacity volatility (`arXiv:2604.02170`) | https://arxiv.org/abs/2604.02170 | `PENDING LIVE-CHECK` | Authors, `>22x` feasible DER region expansion assumptions, and `+46%` hosting-capacity volatility metric. |
+| `[A6]` | `MAC+` mobility-aware distribution co-expansion (`arXiv:2611.11791`) | https://arxiv.org/abs/2611.11791 | `PENDING LIVE-CHECK` | Authors, `1.8M` EV co-expansion methodology, and bidirectional V2G feeder coupling constraints. |
+| `[A7]` | *Smart Charging Without Rebound Peaks* (`arXiv:2610.34133`) | https://arxiv.org/abs/2610.34133 | `PENDING LIVE-CHECK` | Authors, wholesale-price synchronization trigger conditions, and anti-rebound dispatch formulation. |
 
 ---
 

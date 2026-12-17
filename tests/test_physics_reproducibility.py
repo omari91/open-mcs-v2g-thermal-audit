@@ -15,7 +15,13 @@ from pipeline.ev_duty_cycles import (
     HybridStorageConfig,
     build_duty_cycle_profile,
 )
-from pipeline.ev_hub_split_audit import run_ev_hub_split_audit
+from pipeline.ev_hub_split_audit import (
+    ScreeningDriftMetrics,
+    compute_incremental_v2g_hosting,
+    compute_linear_vs_nr_drift,
+    compute_triage_clearance_rate,
+    run_ev_hub_split_audit,
+)
 from pipeline.ev_trafo_thermal_fca_audit import run_trafo_thermal_fca_audit
 from pipeline.grid_common import (
     CONVERTER_EMT_GATE_RATIO,
@@ -100,9 +106,23 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
             "[C2]",
             "[R1]",
             "[R2]",
+            "[N1]",
+            "[N2]",
+            "[N3]",
+            "[A3]",
+            "[A4]",
+            "[A5]",
+            "[A6]",
+            "[A7]",
+            "[P1]",
+            "[P2]",
         ):
             with self.subTest(lead_id=lead_id):
                 self.assertIn(lead_id, sources_text)
+
+        for tooling_ref in ("SwitchEV/iso15118", "mobilityhouse/ocpp", "Martin-P/OpenV2G"):
+            with self.subTest(tooling_ref=tooling_ref):
+                self.assertIn(tooling_ref, sources_text)
 
     def test_open_data_manifest_uses_public_https_urls(self) -> None:
         self.assertGreater(len(OPEN_DATA_SOURCES), 0)
@@ -237,6 +257,60 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
             with self.subTest(args=args):
                 with self.assertRaises(ValueError):
                     conservative_capacity_bound(*args)
+
+    def test_layer1_vs_layer2_validation_metrics(self) -> None:
+        self.assertAlmostEqual(compute_triage_clearance_rate(36, 48), 0.75, places=12)
+        for cleared, total in ((0, 0), (-1, 10), (11, 10), (True, 10), (1, True)):
+            with self.subTest(cleared=cleared, total=total):
+                with self.assertRaises(ValueError):
+                    compute_triage_clearance_rate(cleared, total)
+
+        delta_mw, delta_pct = compute_incremental_v2g_hosting(25.0, 20.0)
+        self.assertAlmostEqual(delta_mw, 5.0, places=9)
+        self.assertAlmostEqual(delta_pct, 25.0, places=9)
+
+        reg_mw, reg_pct = compute_incremental_v2g_hosting(18.0, 20.0)
+        self.assertAlmostEqual(reg_mw, -2.0, places=9)
+        self.assertAlmostEqual(reg_pct, -10.0, places=9)
+
+        for v2g_mw, g2v_mw in (
+            (20.0, 0.0),
+            (20.0, -5.0),
+            (-1.0, 20.0),
+            (math.nan, 20.0),
+            (20.0, math.inf),
+        ):
+            with self.subTest(v2g_mw=v2g_mw, g2v_mw=g2v_mw):
+                with self.assertRaises(ValueError):
+                    compute_incremental_v2g_hosting(v2g_mw, g2v_mw)
+
+        max_abs, rmse = compute_linear_vs_nr_drift([0.96, 0.94], [0.95, 0.91])
+        self.assertAlmostEqual(max_abs, 0.03, places=12)
+        self.assertAlmostEqual(rmse, math.sqrt((0.01**2 + 0.03**2) / 2.0), places=12)
+
+        for lin_vals, nr_vals in (
+            ([], []),
+            ([0.95], [0.95, 0.94]),
+            ([0.95, math.nan], [0.95, 0.94]),
+            ([0.95], [math.inf]),
+        ):
+            with self.subTest(lin_vals=lin_vals, nr_vals=nr_vals):
+                with self.assertRaises(ValueError):
+                    compute_linear_vs_nr_drift(lin_vals, nr_vals)
+
+        metrics = ScreeningDriftMetrics(
+            layer_name="Layer2_V2G_Thermal",
+            n_requests_total=48,
+            n_cleared_linear=36,
+            max_abs_vm_drift_pu=0.012,
+            max_abs_loading_drift_pct=2.4,
+            v2g_hosting_mw=25.0,
+            g2v_baseline_hosting_mw=20.0,
+            binding_constraint="IEC_60076_7_Thermal",
+        )
+        self.assertEqual(metrics.layer_name, "Layer2_V2G_Thermal")
+        self.assertEqual(metrics.binding_constraint, "IEC_60076_7_Thermal")
+        self.assertEqual(metrics.n_requests_total, 48)
 
     def test_future_week_stubs_raise_not_implemented(self) -> None:
         with self.assertRaises(NotImplementedError):
