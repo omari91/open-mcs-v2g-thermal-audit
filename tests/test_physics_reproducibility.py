@@ -2,9 +2,16 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+import shutil
+import tempfile
 import unittest
 
-from data.fetch_open_data import OPEN_DATA_SOURCES, list_sources
+from data.fetch_open_data import (
+    OPEN_DATA_SOURCES,
+    copy_local_au_datasets,
+    list_sources,
+    local_inventory,
+)
 from pipeline.ev_duty_cycles import (
     GRST_REGIMES,
     REPO_TARGET_SLP_TIER,
@@ -122,7 +129,16 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
             with self.subTest(lead_id=lead_id):
                 self.assertIn(lead_id, sources_text)
 
-        for tooling_ref in ("SwitchEV/iso15118", "mobilityhouse/ocpp", "Martin-P/OpenV2G"):
+        for tooling_ref in (
+            "SwitchEV/iso15118",
+            "mobilityhouse/ocpp",
+            "Martin-P/OpenV2G",
+            "10.5281/zenodo.14065331",
+            "NatLabRockies/hdev-depot-charging-2021",
+            "10.5281/zenodo.22918386",
+            "https://open-meteo.com/en/docs/historical-weather-api",
+            "ODbL",
+        ):
             with self.subTest(tooling_ref=tooling_ref):
                 self.assertIn(tooling_ref, sources_text)
 
@@ -138,6 +154,50 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
                     src.target_relpath.startswith("data/raw/"),
                     f"Expected data/raw/ target path for {src.key}",
                 )
+
+    def test_local_inventory_and_au_copy_helper_ci_safe(self) -> None:
+        # 1. Structure test against actual REPO_ROOT (passes both with & without raw downloads)
+        inv_repo = local_inventory(REPO_ROOT)
+        self.assertEqual([r["key"] for r in inv_repo], [s.key for s in OPEN_DATA_SOURCES])
+        for rec in inv_repo:
+            self.assertIsInstance(rec["present"], bool)
+            self.assertIsInstance(rec["file_count"], int)
+            self.assertIsInstance(rec["total_bytes"], int)
+            self.assertGreaterEqual(rec["file_count"], 0)
+            self.assertGreaterEqual(rec["total_bytes"], 0)
+
+        # 2. Deterministic synthetic tempdir inventory + copy_local_au_datasets round-trip
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+            inv_empty = local_inventory(tmp_path)
+            self.assertTrue(all(not r["present"] and r["file_count"] == 0 for r in inv_empty))
+
+            fake_au = tmp_path / "fake_au"
+            (fake_au / "data" / "reference" / "egrimod-nem-dataset").mkdir(parents=True)
+            (fake_au / "data" / "raw" / "aemo-seasonal-demand-2017").mkdir(parents=True)
+            (fake_au / "data" / "reference" / "egrimod-nem-dataset" / "nodes.csv").write_text(
+                "id\n1\n", encoding="utf-8"
+            )
+            (fake_au / "data" / "raw" / "aemo-seasonal-demand-2017" / "Summer.csv").write_text(
+                "mw\n10\n", encoding="utf-8"
+            )
+
+            dest_root = tmp_path / "dest_repo"
+            copied = copy_local_au_datasets(fake_au, dest_root=dest_root)
+            self.assertIn("egrimod_nem", copied)
+            self.assertIn("aemo_mmsdm_2017", copied)
+
+            inv_after = {r["key"]: r for r in local_inventory(dest_root)}
+            self.assertTrue(inv_after["egrimod_nem"]["present"])
+            self.assertEqual(inv_after["egrimod_nem"]["file_count"], 1)
+            self.assertTrue(inv_after["aemo_mmsdm_2017"]["present"])
+            self.assertEqual(inv_after["aemo_mmsdm_2017"]["file_count"], 1)
+            self.assertFalse(inv_after["simbench_mv_hv"]["present"])
+
+            with self.assertRaises(FileNotFoundError):
+                copy_local_au_datasets(tmp_path / "missing_au", dest_root=dest_root)
+
+            shutil.rmtree(fake_au)
 
     def test_q_from_p_pf_physics_and_validation(self) -> None:
         # 20 MW at 0.90 lagging -> +9.686442 MVAr

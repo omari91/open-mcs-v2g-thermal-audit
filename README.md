@@ -92,8 +92,9 @@ make setup
 # 2. Run deterministic unit tests
 make test
 
-# 3. Inspect registered public open-data benchmark manifest
+# 3. Inspect registered public open-data benchmark manifest & local disk inventory
 python data/fetch_open_data.py --list
+make data-status
 
 # 4. Run pipeline audit entrypoints (full AC & thermal solvers landing in Weeks 2-3)
 make audit

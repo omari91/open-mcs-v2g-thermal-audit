@@ -29,6 +29,20 @@
 
 ---
 
+## Table 1C — Verified Open-Data Benchmarks Collected Locally (`VERIFIED`)
+
+| Dataset Key / Lead | Citation / Source & Identifier | Verified License | Status | Verified Local Contents & Observations (`data/raw/`) |
+| --- | --- | --- | --- | --- |
+| `egrimod_nem` | A. K. Xenophon (2018), `https://github.com/akxen/egrimod-nem` | `CC BY 4.0` (`license.md`) | `VERIFIED` | `data/raw/egrimod_nem` (`4.4 MB` tree): `912`-node / `1,406`-edge NEM backbone + June 2017 signals. |
+| `aemo_mmsdm_2017` | AEMO MMSDM 2017 Public Regional Demand | `PUBLIC REGULATORY DATA` | `VERIFIED` | `data/raw/aemo_mmsdm_2017` (`8` CSVs, `544 KB`): `5,856` half-hourly `NSW1`/`VIC1` seasonal intervals. |
+| `simbench_mv_hv` | `SimBench` (`https://simbench.de/en/`, `simbench==1.6.3`) | `BSD` (code) / `ODbL-1.0` & `DbCL-1.0` (data) | `VERIFIED` | `data/raw/simbench_mv_hv`: solved JSON + trafo/15-min CSVs (`35,136` steps) for `1-MV-rural--0-sw` (`97` buses, `2 x 25.0 MVA`), `1-MV-semiurb--0-sw` (`117` buses, `2 x 40.0 MVA`), and `1-HVMV-mixed-all-0-sw` (`1,942` buses). |
+| `dynamic_ev_v1g_v2g_dataset` (`[30]`) | Esser et al., TU Dortmund Smart Grid Lab — `https://doi.org/10.5281/zenodo.14065331` | `CC BY 4.0` (`cc-by-4.0`) | `VERIFIED` | `data/raw/zenodo_14065331_ev_profiles`: `measurements.csv` (`20,133 B`), `parameters.csv` (`76,991 B`), `dataset_merged.zip` (`207,735,184 B`, `136` entries) — all MD5 + ZIP CRC verified. |
+| `nrel_hdev_depot_2021` | Borlaug et al. (2021), `https://github.com/NatLabRockies/hdev-depot-charging-2021` | `BSD-3-Clause` (`LICENSE.md`) | `VERIFIED` | `data/raw/nrel_hdev_depot_2021`: `15-min` fleet depot charging schedules (`fleet1-beverage-delivery`, `fleet2-warehouse-delivery`, `fleet3-food-delivery`) + scripts. |
+| `vesuvio_eu_hdv` | Plötz, Link, & Speth (Fraunhofer ISI / ICCT) — `https://doi.org/10.5281/zenodo.22918386` | `CC BY 4.0` (`cc-by-4.0`) | `VERIFIED` | `data/raw/zenodo_vesuvio_eu_hdv`: `20260530_Fraunhofer-DepotSlow.zip` (`14.1 MB`, `515` entries) + country KPI CSV/XLSX — MD5 verified. |
+| `weather_brandenburg_2025` | Open-Meteo Historical Weather API (`https://open-meteo.com/en/docs/historical-weather-api`) | `CC BY 4.0` | `VERIFIED` | `data/raw/weather_brandenburg_2025/berlin_brandenburg_2025_hourly_temp.csv`: `8,760` hourly `temperature_2m` points (`2025-01-01`..`2025-12-31`, `Europe/Berlin`). |
+
+---
+
 ## Table 2 — Days 2–3 Priority Verification Queue (`PENDING LIVE-CHECK`)
 
 These six priority clusters gate Week 2–3 parameter locks (`FCA` caps, EV wear indifference sweeps, GFM hub limits, and European synthetic grid validation):
@@ -40,8 +54,8 @@ These six priority clusters gate Week 2–3 parameter locks (`FCA` caps, EV wear
 | `[10]` | MITNETZ-style Flexible Connection Agreement (FCA) & Dunkelflaute impact | https://revoltgrid.de/blog/dunkelflaute-mitnetz-fca-impact/ | `PENDING LIVE-CHECK` | Verify primary MITNETZ / BNetzA FCA wording vs. RevoltGrid simulation assumptions (`6%/min` scheduled ramp cap, `25%` Dunkelflaute minimum-import entitlement, `-9.3%` to `-17.1%` margin figures). |
 | `[18]` | EV battery degradation: linear BDM vs. nonlinear weighted-Ah (`wAh`) models | https://artefacts-discovery.researcher.life/full_text/DA-2/0d/0d74bec38b1233e3a769bb394c1dd72c/full_text/dbf38b3cf9cd5b3a986ca561b45b6b8d.pdf | `PENDING LIVE-CHECK` | Exact bibliographic record, DOI, `$118/kWh` vs. `$300/kWh` sensitivity bounds, and mathematical `wAh` wear formula. |
 | `[23]` | Cost of EV battery wear due to V2G application (galvanostatic vs. driving wear) | https://www.researchgate.net/publication/308834821_Cost_of_EV_battery_wear_due_to_vehicle_to_grid_application | `PENDING LIVE-CHECK` | Exact DOI, authors, venue, `$ / kWh` throughput wear equations, and calendar vs. cycling attribution. |
-| `[30]` | High-temporal-resolution uni-/bidirectional & dynamic EV charging dataset | https://www.researchgate.net/publication/393576646_High-temporal-resolution_dataset_of_uni-_bidirectional_and_dynamic_electric_vehicle_charging_profiles | `PENDING LIVE-CHECK` | Direct open repository link (Zenodo/Figshare/GitHub), data license (`CC-BY-4.0` / MIT), sampling rate, and `[P, Q, V]` / step-delay fields. |
-| `[40]` | `TUM-EMT Open Energy Data Collection` & `SimBench` European MV/HV grids | https://collab.dvb.bayern/spaces/TUMenmantech/pages/557810667/TUM-EMT+Open+Energy+Data+Collection and https://simbench.de | `PENDING LIVE-CHECK` | Open license compatibility, `20 kV`/`33 kV`/`110 kV` HV-MV transformer nominal MVA ratings, and time-series load/RES profiles for cross-regional validation alongside `egrimod-nem`. |
+| `[30]` | High-temporal-resolution uni-/bidirectional & dynamic EV charging dataset (TU Dortmund, Esser et al.) | https://doi.org/10.5281/zenodo.14065331 | `VERIFIED` | Promoted to Table 1C (`cc-by-4.0`, `measurements.csv`, `parameters.csv`, `dataset_merged.zip` with `136` entries MD5/CRC verified). |
+| `[40]` | `TUM-EMT Open Energy Data Collection` (secondary DSO topology candidate; `SimBench` verified in Table 1C) | https://collab.dvb.bayern/spaces/TUMenmantech/pages/557810667/TUM-EMT+Open+Energy+Data+Collection | `PENDING LIVE-CHECK` | Open license compatibility, `20 kV`/`33 kV`/`110 kV` HV-MV transformer nominal MVA ratings, and time-series load/RES profiles if a second German DSO topology is needed beyond `SimBench`. |
 
 ---
 

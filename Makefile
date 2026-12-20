@@ -11,13 +11,16 @@ else
 PYTHON := python3
 endif
 
-.PHONY: setup test audit plots clean
+.PHONY: setup test data-status audit plots clean
 
 setup:
 	$(UV) venv --python $(PYTHON_VERSION) .venv && $(UV) pip install --python $(VENV_PYTHON) -e ".[dev]"
 
 test:
 	PYTHONPATH=. $(PYTHON) -m unittest discover -s tests -p "test_*.py" -v
+
+data-status:
+	PYTHONPATH=. $(PYTHON) data/fetch_open_data.py --status
 
 # Note: Full AC Z_bus split and IEC 60076-7 / FCA thermal solvers land in Weeks 2-3.
 audit:
