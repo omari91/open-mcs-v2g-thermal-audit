@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import copy
+import csv
+import json
 import math
 from pathlib import Path
 import shutil
@@ -12,6 +15,14 @@ from data.fetch_open_data import (
     list_sources,
     local_inventory,
 )
+from pipeline.cross_grid_replication_audit import ANNUALIZATION_FACTOR, seasonal_diurnal_ambient
+from pipeline.reviewer_defense_sprints12 import apply_tropical_nights_floor, run_iec60076_7_custom
+from pipeline.sprint3_policy_carbon_foresight import run_q20_capped_life_wear_frontier
+from pipeline.sprint4_unbalanced_mobility_n4sid import _identify_rx_iv_n4sid
+from pipeline.track_d_dynamic_emt_cyber_audit import (
+    simulate_lvrt_converter_case,
+    simulate_madiot_frequency_case,
+)
 from pipeline.ev_duty_cycles import (
     GRST_REGIMES,
     REPO_TARGET_SLP_TIER,
@@ -21,6 +32,10 @@ from pipeline.ev_duty_cycles import (
     FCAConfig,
     HybridStorageConfig,
     build_duty_cycle_profile,
+    enforce_fca_ramp_limit,
+    load_nrel_depot_diurnal_curve,
+    load_vesuvio_de_kpis,
+    validate_mitnetz_reserve_caps,
 )
 from pipeline.ev_hub_split_audit import (
     ScreeningDriftMetrics,
@@ -29,7 +44,14 @@ from pipeline.ev_hub_split_audit import (
     compute_triage_clearance_rate,
     run_ev_hub_split_audit,
 )
-from pipeline.ev_trafo_thermal_fca_audit import run_trafo_thermal_fca_audit
+from pipeline.ev_trafo_thermal_fca_audit import (
+    IEC_COOLING_PARAMS,
+    NORMAL_LIFE_HOURS,
+    compute_voltage_bounded_gfm_q,
+    compute_wear_indifference_frontier,
+    run_iec60076_7,
+    run_trafo_thermal_fca_audit,
+)
 from pipeline.grid_common import (
     CONVERTER_EMT_GATE_RATIO,
     COUPLED_GAMMA_MIN,
@@ -39,6 +61,7 @@ from pipeline.grid_common import (
     IEC_TUP_REF_TEMP_C,
     compute_pairwise_gamma,
     extract_grounded_zbus_subset,
+    linear_voltage_sensitivity_dv_pu,
     q_from_p_pf,
 )
 from pipeline.telemetry_export import (
@@ -64,7 +87,6 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
             "pyproject.toml",
             ".gitignore",
             "Makefile",
-            "plan/v2g_g2v_research_roadmap.md",
             "plan/verified_sources.md",
             "data/.gitkeep",
             "data/fetch_open_data.py",
@@ -389,17 +411,570 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
         self.assertIn("plan/verified_sources.md", contrib_text)
         self.assertIn("Apache-2.0", contrib_text)
 
-    def test_future_week_stubs_raise_not_implemented(self) -> None:
-        with self.assertRaises(NotImplementedError):
-            extract_grounded_zbus_subset(None, [])
-        with self.assertRaises(NotImplementedError):
-            compute_pairwise_gamma(None)
-        with self.assertRaises(NotImplementedError):
-            build_duty_cycle_profile("0_Baseline")
-        with self.assertRaises(NotImplementedError):
-            run_ev_hub_split_audit()
-        with self.assertRaises(NotImplementedError):
-            run_trafo_thermal_fca_audit()
+    def test_grounded_zbus_and_linear_sensitivity_synthetic_net(self) -> None:
+        import numpy as np
+        import pandapower as pp
+
+        net = pp.create_empty_network(sn_mva=100.0)
+        b0 = pp.create_bus(net, vn_kv=20.0, name="SlackBus")
+        b1 = pp.create_bus(net, vn_kv=20.0, name="MidBus")
+        b2 = pp.create_bus(net, vn_kv=20.0, name="TailBus")
+        pp.create_ext_grid(net, bus=b0, vm_pu=1.02)
+        pp.create_line_from_parameters(
+            net,
+            from_bus=b0,
+            to_bus=b1,
+            length_km=3.0,
+            r_ohm_per_km=0.20,
+            x_ohm_per_km=0.35,
+            c_nf_per_km=10.0,
+            max_i_ka=0.50,
+        )
+        pp.create_line_from_parameters(
+            net,
+            from_bus=b1,
+            to_bus=b2,
+            length_km=4.0,
+            r_ohm_per_km=0.25,
+            x_ohm_per_km=0.35,
+            c_nf_per_km=10.0,
+            max_i_ka=0.50,
+        )
+        pp.create_load(net, bus=b2, p_mw=1.0, q_mvar=0.2)
+
+        valid_buses, z_sub = extract_grounded_zbus_subset(copy.deepcopy(net), [b0, b1, b2])
+        self.assertEqual(valid_buses, [b0, b1, b2])
+        self.assertEqual(z_sub.shape, (3, 3))
+        self.assertTrue(np.all(np.isfinite(z_sub)))
+        self.assertTrue(np.allclose(z_sub, z_sub.T, atol=1e-9))
+
+        s_sc = float(net.sn_mva) / np.abs(np.diag(z_sub))
+        self.assertGreater(s_sc[0], s_sc[1])
+        self.assertGreater(s_sc[1], s_sc[2])
+        self.assertGreater(s_sc[2], 0.0)
+
+        gamma = compute_pairwise_gamma(z_sub)
+        self.assertEqual(gamma.shape, (3, 3))
+        self.assertTrue(np.allclose(gamma, gamma.T, atol=1e-12))
+        self.assertTrue(np.allclose(np.diag(gamma), 1.0, atol=1e-12))
+        self.assertGreater(gamma[1, 2], 0.0)
+        self.assertLess(gamma[1, 2], 1.0)
+
+        base_net = copy.deepcopy(net)
+        pp.runpp(base_net, algorithm="nr")
+        v_base_2 = float(base_net.res_bus.at[b2, "vm_pu"])
+
+        dv_lag = linear_voltage_sensitivity_dv_pu(
+            z_sub, [0.0, 0.0, 0.5], [0.0, 0.0, 0.2], float(net.sn_mva)
+        )
+        dv_v2g = linear_voltage_sensitivity_dv_pu(
+            z_sub, [0.0, 0.0, -0.5], [0.0, 0.0, 0.0], float(net.sn_mva)
+        )
+        self.assertLess(dv_lag[2], 0.0)
+        self.assertGreater(dv_v2g[2], 0.0)
+
+        pert_net = copy.deepcopy(net)
+        pp.create_load(pert_net, bus=b2, p_mw=0.5, q_mvar=0.2)
+        pp.runpp(pert_net, algorithm="nr")
+        v_nr_2 = float(pert_net.res_bus.at[b2, "vm_pu"])
+        v_lin_2 = v_base_2 + float(dv_lag[2])
+        self.assertLess(abs(v_lin_2 - v_nr_2), 0.003)
+
+    @unittest.skipUnless(
+        (REPO_ROOT / "data" / "raw" / "simbench_mv_hv" / "1-MV-rural--0-sw.json").is_file()
+        and (REPO_ROOT / "results" / "ev_hub_split_audit_hvmv.csv").is_file()
+        and (REPO_ROOT / "results" / "layer1_vs_layer2_validation.csv").is_file(),
+        "Requires local SimBench JSON files and first simulation CSV outputs",
+    )
+    def test_local_simbench_simulation_outputs_valid(self) -> None:
+        with (REPO_ROOT / "results" / "ev_hub_split_audit_hvmv.csv").open(
+            newline="", encoding="utf-8"
+        ) as fh:
+            hvmv_rows = list(csv.DictReader(fh))
+        self.assertEqual(len(hvmv_rows), 10)
+        for row in hvmv_rows:
+            if "Decoupled" in row["case"]:
+                self.assertLess(float(row["mean_gamma"]), 0.05)
+            elif "Clustered" in row["case"]:
+                self.assertGreaterEqual(float(row["mean_gamma"]), 0.20)
+
+        with (REPO_ROOT / "results" / "layer1_vs_layer2_validation.csv").open(
+            newline="", encoding="utf-8"
+        ) as fh:
+            val_rows = list(csv.DictReader(fh))
+        b1_rows = [r for r in val_rows if r["section"] == "B1_Drift_and_Triage"]
+        b2_rows = [r for r in val_rows if r["section"] == "B2_Hosting_Sweep_N1"]
+        self.assertEqual(len(b1_rows), 4)
+        self.assertEqual(len(b2_rows), 3)
+        for r in b1_rows:
+            self.assertGreaterEqual(float(r["max_abs_vm_drift_pu"]), 0.0)
+        for r in b2_rows:
+            self.assertGreater(float(r["max_mw_stat_090_only"]), 0.0)
+
+    def test_duty_cycle_profiles_all_scenarios(self) -> None:
+        nrel_24h = load_nrel_depot_diurnal_curve(REPO_ROOT / "nonexistent_dir")
+        self.assertEqual(len(nrel_24h), 24)
+        vesuvio_kpi = load_vesuvio_de_kpis(REPO_ROOT / "nonexistent_file.csv")
+        self.assertGreater(vesuvio_kpi["share_reg"], 0.0)
+
+        for sid in SCENARIO_IDS:
+            with self.subTest(scenario=sid):
+                prof_48 = build_duty_cycle_profile(sid, n_intervals=48, rated_mw=20.0)
+                prof_8760 = build_duty_cycle_profile(sid, n_intervals=8760, rated_mw=20.0)
+                self.assertEqual(len(prof_48), 48)
+                self.assertEqual(len(prof_8760), 8760)
+                self.assertTrue(all(math.isfinite(x) and 0.0 <= x <= 20.0001 for x in prof_48))
+
+        p_base = build_duty_cycle_profile("0_Baseline", n_intervals=24, rated_mw=20.0)
+        self.assertTrue(all(v == 0.0 for v in p_base))
+
+        p_flat = build_duty_cycle_profile("1_Flat20MW_DC_Ref", n_intervals=24, rated_mw=20.0)
+        self.assertTrue(all(abs(v - 20.0) < 1e-9 for v in p_flat))
+
+        p_day = build_duty_cycle_profile("2_MCS_Day_Peak", n_intervals=24, rated_mw=20.0)
+        p_night = build_duty_cycle_profile("3_Depot_G2V_Night", n_intervals=24, rated_mw=20.0)
+        self.assertGreater(max(p_day[9:15]), max(p_day[0:4]))
+        self.assertGreater(max(p_night[19:24]), max(p_night[9:15]))
+
+        p_ai = build_duty_cycle_profile("5_AI_DC_Pulsed_Hybrid_BESS", n_intervals=24, rated_mw=20.0)
+        self.assertAlmostEqual(max(p_ai), 20.0, places=6)
+        self.assertAlmostEqual(min(p_ai), 4.5, places=6)  # 22.5% checkpoint idle floor
+
+        p_enefg = build_duty_cycle_profile(
+            "5_AI_DC_Pulsed_Hybrid_BESS",
+            n_intervals=24,
+            rated_mw=20.0,
+            enefg_heat_pump_uplift_pct=6.0,
+        )
+        self.assertAlmostEqual(max(p_enefg), 21.2, places=6)
+
+        with self.assertRaises(ValueError):
+            build_duty_cycle_profile("invalid_scenario")
+        with self.assertRaises(ValueError):
+            build_duty_cycle_profile("0_Baseline", n_intervals=0)
+
+    def test_mitnetz_fca_ramp_and_reserve_guards(self) -> None:
+        # 6%/min of 20 MW over 5 min = max 6.0 MW step unless FCR event is exempt.
+        self.assertAlmostEqual(enforce_fca_ramp_limit(10.0, 20.0, 20.0, dt_min=5.0), 16.0, places=9)
+        self.assertAlmostEqual(enforce_fca_ramp_limit(18.0, 5.0, 20.0, dt_min=5.0), 12.0, places=9)
+        self.assertAlmostEqual(
+            enforce_fca_ramp_limit(10.0, 20.0, 20.0, dt_min=5.0, is_fcr_event=True),
+            20.0,
+            places=9,
+        )
+
+        # FCR capped at 25% (5.0 MW on 20 MW) and aFRR capped at 30% (6.0 MW on 20 MW).
+        self.assertEqual(validate_mitnetz_reserve_caps(5.0, 6.0, 20.0), (True, True))
+        self.assertEqual(validate_mitnetz_reserve_caps(5.1, 6.0, 20.0), (False, True))
+        self.assertEqual(validate_mitnetz_reserve_caps(5.0, 6.1, 20.0), (True, False))
+
+    def test_iec60076_7_ode_steady_state_and_aging_monotonicity(self) -> None:
+        # Analytical steady state at K=1.0, Ta=20 C under ONAN: to=72 C, th=98 C -> v_kraft=1.0
+        n_hours = 72
+        k_unit = [1.0] * n_hours
+        ta_20 = [20.0] * n_hours
+        res_onan = run_iec60076_7(k_unit, ta_20, cooling="ONAN", dt_step_min=60.0)
+        res_onaf = run_iec60076_7(k_unit, ta_20, cooling="ONAF", dt_step_min=60.0)
+        self.assertAlmostEqual(float(res_onan["to"][-1]), 72.0, places=3)
+        self.assertAlmostEqual(float(res_onan["th"][-1]), 98.0, places=3)
+        self.assertAlmostEqual(float(res_onan["v_kraft"][-1]), 1.0, places=3)
+        self.assertAlmostEqual(float(res_onaf["to"][-1]), 64.0, places=3)
+        self.assertAlmostEqual(float(res_onaf["th"][-1]), 90.0, places=3)
+        self.assertEqual(NORMAL_LIFE_HOURS, 180000.0)
+        self.assertAlmostEqual(IEC_COOLING_PARAMS["ONAN"]["k11"], 0.5, places=9)
+
+        # Heatwave +5 C and higher loading monotonically raise hot-spot & aging.
+        res_hw5 = run_iec60076_7([1.15] * n_hours, [25.0] * n_hours, cooling="ONAN", dt_step_min=60.0)
+        self.assertGreater(float(res_hw5["th"].max()), float(res_onan["th"].max()))
+        self.assertGreater(float(res_hw5["v_kraft"].mean()), float(res_onan["v_kraft"].mean()))
+        self.assertGreater(float(res_hw5["v_tup"].mean()), float(res_onan["v_tup"].mean()))
+
+    def test_voltage_bounded_gfm_q_droop(self) -> None:
+        q_low = compute_voltage_bounded_gfm_q(20.0, 0.96)
+        q_dead = compute_voltage_bounded_gfm_q(20.0, 1.01)
+        q_high = compute_voltage_bounded_gfm_q(20.0, 1.07)
+        self.assertAlmostEqual(q_low, -6.573682, places=4)  # Full leading injection below 0.97
+        self.assertEqual(q_dead, 0.0)  # Unity PF inside [0.99, 1.03] deadband
+        self.assertAlmostEqual(q_high, 6.573682, places=4)  # Inductive absorption above 1.06
+
+    def test_wear_indifference_frontier_monotonicity(self) -> None:
+        rows = compute_wear_indifference_frontier(
+            avoided_lol_pct_yr=2.0,
+            annual_flex_throughput_mwh=500.0,
+            trafo_capex_usd=2_000_000.0,
+        )
+        by_key = {
+            (r["pack_cost_usd_per_kwh"], r["wear_model"], r["hybrid_lfp_fade_cut_pct"]): r
+            for r in rows
+        }
+        r_bdm_0 = by_key[(235.0, "linear_bdm", 0.0)]
+        r_wah_0 = by_key[(235.0, "nonlinear_wah", 0.0)]
+        r_bdm_45 = by_key[(235.0, "linear_bdm", 45.0)]
+        r_soc9 = by_key[(235.0, "optimal_soc_extension_9pct", 0.0)]
+        self.assertGreater(r_wah_0["annual_pack_wear_usd_yr"], r_bdm_0["annual_pack_wear_usd_yr"])
+        self.assertLess(r_bdm_45["annual_pack_wear_usd_yr"], r_bdm_0["annual_pack_wear_usd_yr"])
+        self.assertLess(r_soc9["annual_pack_wear_usd_yr"], 0.0)
+        self.assertGreater(r_bdm_45["net_annual_benefit_usd_yr"], r_bdm_0["net_annual_benefit_usd_yr"])
+
+    def test_au_diurnal_ambient_and_annualization_helpers(self) -> None:
+        self.assertAlmostEqual(ANNUALIZATION_FACTOR, 365.0 / 122.0, places=9)
+        ta_base = seasonal_diurnal_ambient([3.5, 15.5], "Summer", uplift_c=0.0)
+        ta_hw5 = seasonal_diurnal_ambient([3.5, 15.5], "Summer", uplift_c=5.0)
+        self.assertAlmostEqual(float(ta_base[0]), 20.0, places=6)
+        self.assertAlmostEqual(float(ta_base[1]), 36.0, places=6)
+        self.assertAlmostEqual(float(ta_hw5[1]), 41.0, places=6)
+        with self.assertRaises(ValueError):
+            seasonal_diurnal_ambient([12.0], "Monsoon")
+
+    @unittest.skipUnless(
+        (REPO_ROOT / "data" / "raw" / "weather_brandenburg_2025" / "berlin_brandenburg_2025_hourly_temp.csv").is_file()
+        and (REPO_ROOT / "results" / "ev_trafo_thermal_fca_summary.csv").is_file()
+        and (REPO_ROOT / "results" / "ev_trafo_heatwave_stress.csv").is_file()
+        and (REPO_ROOT / "results" / "ev_fca_mv_qualification.csv").is_file()
+        and (REPO_ROOT / "results" / "ev_trafo_wear_indifference_frontier.csv").is_file()
+        and (REPO_ROOT / "results" / "telemetry_sample_anchor_bet2.csv").is_file(),
+        "Requires local Week-3 weather/SimBench data and generated thermal/FCA CSV outputs",
+    )
+    def test_local_week3_thermal_fca_outputs_valid(self) -> None:
+        with (REPO_ROOT / "results" / "ev_trafo_thermal_fca_summary.csv").open(
+            newline="", encoding="utf-8"
+        ) as fh:
+            sum_rows = list(csv.DictReader(fh))
+        self.assertEqual(len(sum_rows), 42)  # 3 regimes x 2 coolings x 7 scenarios
+        for r in sum_rows:
+            self.assertGreater(float(r["theta_h_max_c"]), float(r["theta_o_min_c"]))
+            if r["scenario"] == "4_MCS_V2G_BESS_FCA" and r["regime"] in (
+                "N1_Firm_25MVA",
+                "N1_Congested_25MVA",
+            ):
+                self.assertLess(float(r["v_max_pu"]), 1.08)
+                self.assertGreaterEqual(float(r["v_min_pu"]), 0.90)
+
+        with (REPO_ROOT / "results" / "ev_trafo_heatwave_stress.csv").open(
+            newline="", encoding="utf-8"
+        ) as fh:
+            hw_rows = list(csv.DictReader(fh))
+        self.assertEqual(len(hw_rows), 84)  # 2 N1 regimes x 3 stress levels x 2 coolings x 7 scenarios
+
+        with (REPO_ROOT / "results" / "ev_fca_mv_qualification.csv").open(
+            newline="", encoding="utf-8"
+        ) as fh:
+            mv_rows = list(csv.DictReader(fh))
+        self.assertEqual(len(mv_rows), 12)  # 2 N1 regimes x 6 rows
+
+        with (REPO_ROOT / "results" / "ev_trafo_wear_indifference_frontier.csv").open(
+            newline="", encoding="utf-8"
+        ) as fh:
+            wear_rows = list(csv.DictReader(fh))
+        self.assertEqual(len(wear_rows), 72)  # 2 N1 regimes x 36 rows
+
+        with (REPO_ROOT / "results" / "telemetry_sample_anchor_bet2.csv").open(
+            newline="", encoding="utf-8"
+        ) as fh:
+            tel_reader = csv.DictReader(fh)
+            self.assertTrue(validate_telemetry_header(tel_reader.fieldnames or []))
+            tel_rows = list(tel_reader)
+        self.assertEqual(len(tel_rows), 168)
+
+    @unittest.skipUnless(
+        (REPO_ROOT / "results" / "ev_hub_split_gamma_matrices.json").is_file()
+        and (REPO_ROOT / "results" / "au_nem_thermal_fca_summary.csv").is_file()
+        and (REPO_ROOT / "results" / "cross_grid_de_vs_au_comparison.csv").is_file()
+        and (REPO_ROOT / "results" / "figures" / "fig01_voltage_safe_thermal_trap.png").is_file()
+        and (REPO_ROOT / "results" / "figures" / "fig02_coupling_heatmaps.png").is_file()
+        and (REPO_ROOT / "results" / "figures" / "fig03_constraint_margins.png").is_file()
+        and (REPO_ROOT / "results" / "figures" / "fig04_linear_vs_nr_drift.png").is_file()
+        and (REPO_ROOT / "results" / "figures" / "fig05_de_thermal_heatwave_fca.png").is_file()
+        and (REPO_ROOT / "results" / "figures" / "fig06_cross_grid_de_vs_au.png").is_file(),
+        "Requires local Week-4 coupling matrix JSON, AU cross-grid CSVs, and generated publication PNGs",
+    )
+    def test_local_week4_figures_and_gamma_matrices_valid(self) -> None:
+        gamma_data = json.loads(
+            (REPO_ROOT / "results" / "ev_hub_split_gamma_matrices.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(len(gamma_data["clustered_buses"]), 5)
+        self.assertEqual(len(gamma_data["decoupled_buses"]), 5)
+        for key in ("clustered_gamma", "decoupled_gamma"):
+            mat = gamma_data[key]
+            self.assertEqual(len(mat), 5)
+            for i in range(5):
+                self.assertAlmostEqual(float(mat[i][i]), 1.0, places=5)
+                for j in range(5):
+                    self.assertAlmostEqual(float(mat[i][j]), float(mat[j][i]), places=5)
+
+        with (REPO_ROOT / "results" / "au_nem_thermal_fca_summary.csv").open(
+            newline="", encoding="utf-8"
+        ) as fh:
+            au_rows = list(csv.DictReader(fh))
+        self.assertEqual(len(au_rows), 36)
+
+        with (REPO_ROOT / "results" / "cross_grid_de_vs_au_comparison.csv").open(
+            newline="", encoding="utf-8"
+        ) as fh:
+            cmp_rows = list(csv.DictReader(fh))
+        self.assertEqual(len(cmp_rows), 36)
+
+        png_sig = b"\x89PNG\r\n\x1a\n"
+        for fig_name in (
+            "fig01_voltage_safe_thermal_trap.png",
+            "fig02_coupling_heatmaps.png",
+            "fig03_constraint_margins.png",
+            "fig04_linear_vs_nr_drift.png",
+            "fig05_de_thermal_heatwave_fca.png",
+            "fig06_cross_grid_de_vs_au.png",
+        ):
+            fig_path = REPO_ROOT / "results" / "figures" / fig_name
+            raw_head = fig_path.read_bytes()[:8]
+            self.assertEqual(raw_head, png_sig, f"Invalid PNG header for {fig_name}")
+            self.assertGreater(fig_path.stat().st_size, 25_000)
+
+
+    def test_sprint12_iec_fan_fail_gradient_and_tropical_nights(self) -> None:
+        """Verify custom IEC 60076-7 gradient override, fan-fail snapback, and tropical-night floors."""
+        import math
+        import numpy as np
+
+        k_const = np.full(72, 1.15, dtype=float)
+        ta_diurnal = np.array([18.0 + 12.0 * max(0.0, math.sin(math.pi * (h % 24 - 6) / 14.0)) for h in range(72)])
+
+        # 1. Mfg 17 K winding gradient produces strictly lower hot-spot than IEC 26 K default
+        res_26 = run_iec60076_7_custom(k_const, ta_diurnal, cooling="ONAN", dth_r_override=26.0)
+        res_17 = run_iec60076_7_custom(k_const, ta_diurnal, cooling="ONAN", dth_r_override=17.0)
+        self.assertGreater(float(res_26["th"].max()), float(res_17["th"].max()) + 7.0)
+
+        # 2. Mid-run ONAF fan failure snaps hot-spot above healthy ONAF toward ONAN
+        res_onaf = run_iec60076_7_custom(k_const, ta_diurnal, cooling="ONAF")
+        res_fail = run_iec60076_7_custom(k_const, ta_diurnal, cooling="ONAF", fan_fail_step=24)
+        res_onan = run_iec60076_7_custom(k_const, ta_diurnal, cooling="ONAN")
+        self.assertAlmostEqual(float(res_fail["th"][23]), float(res_onaf["th"][23]), places=6)
+        self.assertGreater(float(res_fail["th"][-1]), float(res_onaf["th"][-1]) + 5.0)
+        self.assertLessEqual(float(res_fail["th"][-1]), float(res_onan["th"][-1]) + 0.5)
+
+        # 3. Consecutive tropical nights enforce floor + daytime uplift inside target window
+        ta_trop = apply_tropical_nights_floor(ta_diurnal, start_idx=24, duration_steps=24, night_floor_c=28.0, uplift_c=3.0)
+        self.assertAlmostEqual(float(ta_trop[0]), float(ta_diurnal[0]), places=6)
+        self.assertGreaterEqual(float(ta_trop[24:48].min()), 28.0)
+        self.assertAlmostEqual(float(ta_trop[37]), float(ta_diurnal[37]) + 3.0, places=6)
+
+    @unittest.skipUnless(
+        (REPO_ROOT / "results" / "q1_gamma_phase_transition.csv").is_file()
+        and (REPO_ROOT / "results" / "q2_qv_droop_overvoltage_fix.csv").is_file()
+        and (REPO_ROOT / "results" / "q3_linear_qv_drift_decomposition.csv").is_file()
+        and (REPO_ROOT / "results" / "q6_q10_thermal_sensitivity_suite.csv").is_file()
+        and (REPO_ROOT / "results" / "q9_q27_cross_grid_normalization.csv").is_file()
+        and (REPO_ROOT / "results" / "figures" / "fig07_physics_defense_q1_q3.png").is_file()
+        and (REPO_ROOT / "results" / "figures" / "fig08_thermal_normalization_q6_q27.png").is_file(),
+        "Sprint 1 & 2 CSVs and Figs. 7-8 not yet generated locally.",
+    )
+    def test_local_sprint12_defense_csvs_and_figures_valid(self) -> None:
+        """Verify Sprint 1 & 2 defense CSV shapes, physical invariants, and Fig 7-8 binaries."""
+        import pandas as pd
+
+        q1 = pd.read_csv(REPO_ROOT / "results" / "q1_gamma_phase_transition.csv")
+        q2 = pd.read_csv(REPO_ROOT / "results" / "q2_qv_droop_overvoltage_fix.csv")
+        q3 = pd.read_csv(REPO_ROOT / "results" / "q3_linear_qv_drift_decomposition.csv")
+        q6 = pd.read_csv(REPO_ROOT / "results" / "q6_q10_thermal_sensitivity_suite.csv")
+        q9 = pd.read_csv(REPO_ROOT / "results" / "q9_q27_cross_grid_normalization.csv")
+
+        self.assertEqual(len(q1), 48)
+        self.assertEqual(len(q2), 8)
+        self.assertEqual(len(q3), 4)
+        self.assertEqual(len(q6), 70)
+        self.assertEqual(len(q9), 30)
+
+        # Q2 invariant: 4c Q(V) droop holds OffPeak v_max below 0_Baseline_NoHub ceiling
+        q2_off = q2[q2["regime"] == "OffPeak_WithRES"].set_index("case")
+        self.assertGreater(
+            float(q2_off.loc["4b_Decoupled_FixedGFM095", "v_max_pu"]),
+            float(q2_off.loc["0_Baseline_NoHub", "v_max_pu"]),
+        )
+        self.assertLess(
+            float(q2_off.loc["4c_Decoupled_VoltageBounded_QV", "v_max_pu"]),
+            float(q2_off.loc["0_Baseline_NoHub", "v_max_pu"]),
+        )
+
+        # Q9 invariant: 16:00 solar alignment > 2x DE and > 3x AU relative to 04:00 trough
+        q9_ph = q9[q9["section"] == "Q9_PhaseAlignment_Rule"].set_index("param_value")
+        self.assertGreater(float(q9_ph.loc[16.0, "de_phase_mult_vs_04h"]), 2.0)
+        self.assertGreater(float(q9_ph.loc[16.0, "au_phase_mult_vs_04h"]), 3.0)
+
+        for fig_name in ("fig07_physics_defense_q1_q3.png", "fig08_thermal_normalization_q6_q27.png"):
+            fp = REPO_ROOT / "results" / "figures" / fig_name
+            self.assertTrue(fp.is_file(), f"Missing {fp}")
+            self.assertGreater(fp.stat().st_size, 25_000, f"Figure too small: {fp}")
+
+    def test_sprint3_capped_life_and_wacc_monotonicity(self) -> None:
+        rows = run_q20_capped_life_wear_frontier(out_csv=None)
+        self.assertEqual(len(rows), 216)
+        by_key = {
+            (
+                r["life_cap_regime"],
+                r["wacc_pct"],
+                r["pack_cost_usd_per_kwh"],
+                r["wear_model"],
+                r["flywheel_cut_pct"],
+            ): r
+            for r in rows
+        }
+        r_unc_0 = by_key[("Uncapped_230yr", 0.0, 235.0, "nonlinear_wah", 0.0)]
+        r_50_0 = by_key[("50yr_Floor2pct", 0.0, 235.0, "nonlinear_wah", 0.0)]
+        r_40_0 = by_key[("40yr_Floor2_5pct", 0.0, 235.0, "nonlinear_wah", 0.0)]
+        r_40_5 = by_key[("40yr_Floor2_5pct", 5.0, 235.0, "nonlinear_wah", 0.0)]
+        r_40_8 = by_key[("40yr_Floor2_5pct", 8.0, 235.0, "nonlinear_wah", 0.0)]
+        r_40_8_hyb = by_key[("40yr_Floor2_5pct", 8.0, 235.0, "nonlinear_wah", 45.0)]
+
+        self.assertGreater(r_unc_0["annualized_trafo_credit_usd_yr"], r_50_0["annualized_trafo_credit_usd_yr"])
+        self.assertGreater(r_50_0["annualized_trafo_credit_usd_yr"], r_40_0["annualized_trafo_credit_usd_yr"])
+        self.assertGreater(r_40_0["annualized_trafo_credit_usd_yr"], r_40_5["annualized_trafo_credit_usd_yr"])
+        self.assertGreater(r_40_5["annualized_trafo_credit_usd_yr"], r_40_8["annualized_trafo_credit_usd_yr"])
+        self.assertAlmostEqual(r_40_8["annualized_trafo_credit_usd_yr"], 185641.09, places=2)
+        self.assertAlmostEqual(r_40_8["indifference_ceiling_usd_mwh"], 51.67, places=2)
+        self.assertLess(r_40_8["net_annual_benefit_usd_yr"], 0.0)
+        self.assertGreater(r_40_8_hyb["net_annual_benefit_usd_yr"], 0.0)
+
+    def test_sprint4_iv_n4sid_recovers_closed_loop_droop(self) -> None:
+        import numpy as np
+
+        rng = np.random.default_rng(7)
+        n_t = 240
+        r_true, x_true, kq_droop = 0.08, 0.12, 12.0
+        dp = np.diff(8.0 + 3.0 * np.sin(2.0 * np.pi * np.arange(n_t) / 24.0) + rng.normal(0.0, 0.35, n_t))
+        d_bg = np.diff(rng.normal(0.0, 0.12, n_t))
+        v_noise = np.diff(rng.normal(0.0, 0.0002, n_t))
+
+        # Unprobed closed-loop Q(V): collinear feedback breaks output-only OLS/N4SID identification
+        dv_nopr = -(r_true * (dp + d_bg)) / (1.0 + x_true * kq_droop) + v_noise
+        dq_nopr = kq_droop * dv_nopr
+        _, x_ols = _identify_rx_iv_n4sid(dp, dq_nopr, dv_nopr, z_exog=None)
+
+        # Orthogonal 2% PRBS + two-stage IV-N4SID restores accurate closed-loop estimation
+        d_prbs = np.diff(0.40 * rng.choice([-1.0, 1.0], size=n_t))
+        dv = -(r_true * (dp + d_bg) + x_true * d_prbs) / (1.0 + x_true * kq_droop) + v_noise
+        dq = kq_droop * dv + d_prbs
+        r_iv, x_iv = _identify_rx_iv_n4sid(dp, dq, dv, z_exog=np.column_stack([dp, d_prbs]))
+        self.assertGreater(abs(x_ols - x_true) / x_true, 0.50)
+        self.assertLess(abs(r_iv - r_true) / r_true, 0.10)
+        self.assertLess(abs(x_iv - x_true) / x_true, 0.10)
+
+    def test_track_d_lvrt_and_madiot_physics_guards(self) -> None:
+        weak_gfl = simulate_lvrt_converter_case(2.36, "GFL_SRF_PLL")
+        weak_gfm = simulate_lvrt_converter_case(2.36, "GFM_VSM_Droop")
+        strong_gfl = simulate_lvrt_converter_case(13.13, "GFL_SRF_PLL")
+        self.assertTrue(weak_gfl["pll_loss_of_sync"])
+        self.assertFalse(weak_gfl["lvrt_pass"])
+        self.assertFalse(weak_gfm["pll_loss_of_sync"])
+        self.assertTrue(weak_gfm["lvrt_pass"])
+        self.assertLess(weak_gfm["max_abs_angle_deg"], 90.0)
+        self.assertTrue(strong_gfl["lvrt_pass"])
+
+        unc = simulate_madiot_frequency_case(50.0, 2.5, "Unclamped_Cloud_100ms")
+        clp = simulate_madiot_frequency_case(50.0, 2.5, "Firmware_6pctMin_Clamp_PfQv")
+        self.assertTrue(unc["ufls_49_2hz_triggered"])
+        self.assertTrue(unc["rocof_0_5hzs_breached"])
+        self.assertFalse(clp["ufls_49_2hz_triggered"])
+        self.assertFalse(clp["rocof_0_5hzs_breached"])
+        self.assertGreater(clp["freq_nadir_hz"], 49.9)
+
+    def test_track_c_citation_and_manuscript_cleanroom(self) -> None:
+        cff_text = (REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8")
+        for token in ("cff-version: 1.2.0", "Apache-2.0", "1.0.0", "10.1109/ETECOM66111.2025.11318989", "10.1109/ETECOM71863.2026.11811307"):
+            self.assertIn(token, cff_text)
+        ms_path = REPO_ROOT / "docs" / "manuscript-draft-v1.md"
+        if ms_path.is_file():
+            ms_text = ms_path.read_text(encoding="utf-8")
+            for token in ("IEC 60076-7", "10.1109/ETECOM66111.2025.11318989", "10.1109/ETECOM71863.2026.11811307", "MaDIoT 3.0"):
+                self.assertIn(token, ms_text)
+
+    def test_figure_and_repo_naming_conventions(self) -> None:
+        """Enforce zero-padded fig<NN>, lowercase snake_case code/CSV, and kebab-case doc rules."""
+        import re
+
+        contrib_text = (REPO_ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+        self.assertIn("fig<NN>_<slug>.png", contrib_text)
+        self.assertIn("YYYY-MM-DD-<url-slug>.md", contrib_text)
+
+        for py_path in (REPO_ROOT / "pipeline").glob("*.py"):
+            if py_path.name == "__init__.py":
+                continue
+            self.assertRegex(py_path.name, r"^[a-z0-9_]+\.py$")
+            self.assertNotIn("_final", py_path.name)
+            self.assertNotIn("_new", py_path.name)
+
+        for csv_path in (REPO_ROOT / "results").glob("*.csv"):
+            self.assertRegex(csv_path.name, r"^[a-z0-9_]+\.csv$")
+            self.assertNotIn("_final", csv_path.name)
+            self.assertNotIn("_new", csv_path.name)
+
+        fig_dir = REPO_ROOT / "results" / "figures"
+        png_files = sorted(p.name for p in fig_dir.glob("*.png"))
+        if png_files:
+            self.assertEqual(len(png_files), 11, f"Expected 11 figures, got {png_files}")
+            for idx, name in enumerate(png_files, start=1):
+                self.assertRegex(name, r"^fig\d{2}_[a-z0-9_]+\.png$")
+                self.assertTrue(name.startswith(f"fig{idx:02d}_"), f"Out-of-order figure: {name}")
+                self.assertNotIn("_final", name)
+                self.assertNotIn("_new", name)
+
+    @unittest.skipUnless(
+        (REPO_ROOT / "results" / "sprint3_fca_floor_sweep.csv").is_file()
+        and (REPO_ROOT / "results" / "sprint3_forecast_foresight_gap.csv").is_file()
+        and (REPO_ROOT / "results" / "sprint3_lmce_carbon_audit.csv").is_file()
+        and (REPO_ROOT / "results" / "sprint3_capped_life_wear_frontier.csv").is_file()
+        and (REPO_ROOT / "results" / "sprint4_unbalanced_3ph_hosting.csv").is_file()
+        and (REPO_ROOT / "results" / "sprint4_stochastic_ev_mobility.csv").is_file()
+        and (REPO_ROOT / "results" / "sprint4_n4sid_identifiability_latency.csv").is_file()
+        and (REPO_ROOT / "results" / "track_d_lvrt_pll_vsm_audit.csv").is_file()
+        and (REPO_ROOT / "results" / "track_d_madiot_cyber_blast.csv").is_file()
+        and (REPO_ROOT / "results" / "track_d_dynamic_waveforms.json").is_file()
+        and (REPO_ROOT / "results" / "figures" / "fig09_policy_carbon_foresight.png").is_file()
+        and (REPO_ROOT / "results" / "figures" / "fig10_unbalanced_mobility_n4sid.png").is_file()
+        and (REPO_ROOT / "results" / "figures" / "fig11_dynamic_lvrt_madiot.png").is_file(),
+        "Sprints 3-4, Track D CSVs, or Figs. 09-11 not yet generated locally.",
+    )
+    def test_local_sprints34_track_d_csvs_and_figures_valid(self) -> None:
+        """Verify Sprints 3-4 and Track D CSV shapes, invariants, waveforms, and Figs. 09-11."""
+        import pandas as pd
+
+        res_dir = REPO_ROOT / "results"
+        s3_fca = pd.read_csv(res_dir / "sprint3_fca_floor_sweep.csv")
+        s3_fore = pd.read_csv(res_dir / "sprint3_forecast_foresight_gap.csv")
+        s3_lmce = pd.read_csv(res_dir / "sprint3_lmce_carbon_audit.csv")
+        s3_wear = pd.read_csv(res_dir / "sprint3_capped_life_wear_frontier.csv")
+        s4_u = pd.read_csv(res_dir / "sprint4_unbalanced_3ph_hosting.csv")
+        s4_m = pd.read_csv(res_dir / "sprint4_stochastic_ev_mobility.csv")
+        s4_n = pd.read_csv(res_dir / "sprint4_n4sid_identifiability_latency.csv")
+        td_l = pd.read_csv(res_dir / "track_d_lvrt_pll_vsm_audit.csv")
+        td_m = pd.read_csv(res_dir / "track_d_madiot_cyber_blast.csv")
+        waves = json.loads((res_dir / "track_d_dynamic_waveforms.json").read_text(encoding="utf-8"))
+
+        self.assertEqual(len(s3_fca), 10)
+        self.assertEqual(len(s3_fore), 5)
+        self.assertEqual(len(s3_lmce), 10)
+        self.assertEqual(len(s3_wear), 216)
+        self.assertEqual(len(s4_u), 12)
+        self.assertEqual(len(s4_m), 6)
+        for miss_pct in (0.0, 10.0, 20.0):
+            veh_row = s4_m[(s4_m["missed_plugin_pct"] == miss_pct) & (s4_m["architecture"] == "Vehicle_Only_V2G")].iloc[0]
+            hyb_row = s4_m[
+                (s4_m["missed_plugin_pct"] == miss_pct) & (s4_m["architecture"] == "Stationary_6MW_24MWh_BESS_Plus_V2G")
+            ].iloc[0]
+            self.assertGreater(float(veh_row["stranded_energy_mwh_day"]), 15.0)
+            self.assertLess(float(hyb_row["stranded_energy_mwh_day"]), 0.25 * float(veh_row["stranded_energy_mwh_day"]))
+        self.assertEqual(len(s4_n), 11)
+        self.assertEqual(len(td_l), 8)
+        self.assertEqual(len(td_m), 12)
+        self.assertEqual(len(waves), 6)
+
+        png_sig = b"\x89PNG\r\n\x1a\n"
+        for fig_name in (
+            "fig09_policy_carbon_foresight.png",
+            "fig10_unbalanced_mobility_n4sid.png",
+            "fig11_dynamic_lvrt_madiot.png",
+        ):
+            fp = res_dir / "figures" / fig_name
+            self.assertTrue(fp.is_file(), f"Missing {fp}")
+            self.assertGreater(fp.stat().st_size, 25_000, f"Figure too small: {fp}")
+            self.assertTrue(fp.read_bytes().startswith(png_sig), f"Not a valid PNG: {fp}")
 
 
 if __name__ == "__main__":

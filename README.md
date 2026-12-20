@@ -1,44 +1,127 @@
 # open-mcs-v2g-thermal-audit
 
-**Open-Data 33 kV Megawatt Charging Hub (`MCS 3.2 >= 1 MW`), Grid-Forming (GFM) BESS, IEC 60076-7 Transformer Thermal Recovery, and Flexible Connection Agreement (FCA) Audit**
+**Open-Data 33 kV / 20 kV Megawatt Charging Hub (`MCS 3.2 >= 1 MW`), Grid-Forming (GFM) BESS, IEC 60076-7 Transformer Thermal Recovery, and Flexible Connection Agreement (FCA) Audit**
 
-This repository houses a cleanroom, vendor-neutral power-systems research workspace connecting bulk transmission/sub-transmission system strength and IEC 60076-7 transformer insulation aging to heavy-duty Megawatt Charging System (`MCS 3.2`), commercial depot V2G/G2V scheduling, and non-firm Flexible Connection Agreement (FCA) economics.
+> Reproducible, vendor-neutral power-systems benchmark proving where spatial splitting, GFM reactive power, and linear `Z_bus` hosting maps succeed—and where hidden sub-transmission mutual coupling and `N-1` transformer thermal inertia break them.
+
+---
+
+## Key Visual Findings (3-Act Narrative)
+
+![The Voltage-Safe Thermal Trap](results/figures/fig01_voltage_safe_thermal_trap.png)
+
+1. **Naive splitting fails:** Splitting `20 MW` into `5 × 4 MW` sites along a shared `SimBench 1-HVMV-mixed` (`20 kV`, anchor Bus `369`, $S_{\text{sc}} = 52.5\text{ MVA}$) corridor ($\bar{\gamma} = 0.929$) *lowers* system stiffness ($\text{SCR}: 2.63 \rightarrow 2.36$) and suffers AC Newton-Raphson collapse even with `0.95` leading GFM. Only electrical decoupling ($\bar{\gamma} = 0.007$) restores stability ($\text{SCR} = 13.1$).
+2. **Reactive support creates a `14.5 MW` illusion:** On the rural substation (`SimBench 1-MV-rural`, `20 kV`, `2 × 25 MVA N-1`, Bus `8`, $S_{\text{sc}} = 105.5\text{ MVA}$), adding `0.95` leading GFM doubles voltage-only hosting (`9.0 -> 21.0 MW` at `0.90 p.u.`), yet `N-1` transformer thermal limits choke true compliant hosting at `6.5 MW` (`+18.2%`). Active `25%` V2G/BESS peak shaving moves the real joint ceiling (`8.5 MW`, `+54.5%`).
+3. **Linear screening breaks asymmetrically:** Active `Q(V)` droop makes linear `Z_bus` predictions `5.9×` more accurate during winter demand peaks (`0.140 -> 0.024 p.u.` max drift; false-safe violations cut `3 -> 0 / 60`), yet *more than doubles* error during midday solar export (`0.041 -> 0.097 p.u.`, `2.4×`) and expands voltage-safe thermal traps (`11 -> 15 / 60`).
+
+---
+
+### Executive Benchmark Summary (`SimBench` Open Grids)
+
+| Configuration / Audit Case | Grid Benchmark (`Base`) | Mean Coupling ($\bar{\gamma}$) | Effective SCR | `0.90 p.u.` Hosting / $V_{\min}$ | Joint `V + N-1` Ceiling / $\mu_{I,N-1}$ | Outcome |
+| --- | --- | :---: | :---: | :---: | :---: | --- |
+| **Clustered Split (`5 × 4 MW`, +GFM)** | `1-HVMV-mixed` (`20 kV, 52.5 MVA`) | `0.929` | `2.36` | `— (collapse)`* | `— (collapse)`* | AC Collapse |
+| **Decoupled Split (`5 × 4 MW`, +GFM)** | `1-HVMV-mixed` (`20 kV, 52.5 MVA`) | `0.007` | `13.1` | `0.991 p.u.` (Off-Peak) | `0.763` (Off-Peak) / `1.07` (Peak) | Stiffness Restored |
+| **Layer 2 (`GFM Q-Support, 0.95 lead`)** | `1-MV-rural` (`2 × 25 MVA N-1, 105.5 MVA`) | `—` | `16.2` | `21.0 MW` (`14.5 MW @ 0.95`) | `6.5 MW` (`+18.2%`) | `14.5 MW` Thermal Trap |
+| **Layer 2 (`+25% V2G / BESS Shave`)** | `1-MV-rural` (`2 × 25 MVA N-1, 105.5 MVA`) | `—` | `12.4` | `26.0 MW` (`19.0 MW @ 0.95`) | `8.5 MW` (`+54.5%`) | Real Thermal Relief |
+
+*\*`— (collapse)` denotes non-convergent AC Newton-Raphson power flow (replaced raw `NaN`/`inf` margins). Full 5-decimal CSVs live in [`results/ev_hub_split_audit_hvmv.csv`](results/ev_hub_split_audit_hvmv.csv) and [`results/layer1_vs_layer2_validation.csv`](results/layer1_vs_layer2_validation.csv).*
+
+---
+
+### Diagnostic Figures (`scripts/plot_publication_figures.py`)
+
+| Electrical Independence (`Z_bus` $\gamma_{ij}$) | Normalized Margins ($\mu_V, \mu_I, \mu_{\text{SCR}}$) | Linear vs. AC-NR `Q(V)` Drift |
+| :---: | :---: | :---: |
+| ![Coupling Heatmaps](results/figures/fig02_coupling_heatmaps.png) | ![Constraint Margins](results/figures/fig03_constraint_margins.png) | ![Linear vs NR Drift](results/figures/fig04_linear_vs_nr_drift.png) |
+
+---
+
+### Chronological `IEC 60076-7` Thermal Aging, Heatwave & MITNETZ FCA Audit (`8,760 h`, `2025`)
+
+![DE 8,760 h Thermal Stress and Wear Indifference Frontier](results/figures/fig05_de_thermal_heatwave_fca.png)
+
+Simulated at `110/20 kV` substation Bus `2` (`2 × 25 MVA N-1`, `ONAN`/`ONAF`) across `8,760 h` `2025` Berlin/Brandenburg hourly temperatures (`-13.2 °C` to `37.7 °C`, `233` Dunkelflaute hours) under **Rural Baseline (`1.0×`)** and **Congested (`2.0×`, `13.6 MW` background peak)** regimes plus `+3 °C` / `+5 °C` summer heatwave stress (`42.7 °C` max ambient):
+- **Congested `N-1` Triggers `140 °C` Bubbling Without Active FCA/BESS:** Under `N1_Congested_25MVA` (`ONAN`), flat `20 MW` baseload reaches `141.8 °C` (`12.8%/yr` Kraft aging = `7.83 yr` life; `+6%` `EnEfG` heat-pump load reaches `147.5 °C`, `7.59 yr`), while **voltage-bounded GFM `Q(V)` + `6 MW / 24 MWh` BESS + MITNETZ FCA (`4_MCS_V2G_BESS_FCA`)** holds `K <= 0.98`, caps $\theta_{h,\max}$ at `103.1 °C` (`108.1 °C` in `+5 °C` heatwave), dispatches `1,589 MWh/yr` BESS shaving + `193 MWh/yr` FCA curtailment, and keeps voltages in `0.959–1.042 p.u.`.
+- **Closed-Loop PCC M&V Qualification:** On `N1_Congested_25MVA`, active peak-event flexibility (`6.75 MW` peak / `1.52 MW` mean) qualifies conservatively at `6.07 MW` (`1.36 MW` mean) under uncorrelated baseline-meter errors (`10.2%` confidence haircut) and `6.15 MW` at `rho = +0.50` (`8.9%` haircut).
+- **Flywheel Hybridization Flips Negative `wAh` Economics:** Across `$118–$300/kWh`, standalone `nonlinear_wah` cycling turns unprofitable at `$300/kWh` (`-$32.5k/yr` net deferral value); adding `20%` kinetic flywheel (`45%` LFP fade reduction) restores `+$93.1k/yr` net annual benefit.
+
+---
+
+### Cross-Grid Replication: Germany (`SimBench`) vs. Australia (`egrimod-nem` + `AEMO 2017`)
+
+![Cross-Grid DE vs AU Replication](results/figures/fig06_cross_grid_de_vs_au.png)
+
+Replicating the exact `25 MVA N-1` transformer audit on Australia's `912`-bus `egrimod-nem` + `5,856`-interval `AEMO 2017` (`132/33 kV` Node `926`, `ONAN`, Summer `36–41 °C`) confirms both continent-specific reversals and universal mitigation efficacy:
+- **Continent Stress Reversal (`Day MCS` vs. `Night Depot`):** In rural winter-peaking Germany (`1.0×`), overnight depot charging ages `1.9×` faster than daytime MCS (`0.19%/yr` vs. `0.10%/yr`) via elevated nocturnal oil temperatures; in summer air-conditioning-peaking Australia, daytime MCS slams into afternoon ambient heat and ages **`1.65×` faster than night depot** (`84.9%/yr` vs. `51.5%/yr`, `164.8 °C` vs. `156.2 °C`).
+- **Universal Elimination of `140 °C` Bubbling:** `4_MCS_V2G_BESS_FCA` rescues `N-1` `ONAN` Kraft life from `0.07 yr` (`186.8 °C`, `1,836 h/yr > 140 °C`) to **`40.8 yr`** (`108.1 °C`, `0.0 h > 140 °C`, `92.6 yr` under `ONAF`) on `AU` and from `7.83 yr` to **`230 yr`** on `DE Congested`.
+- **Full Audit CSVs:** Archived in [`results/ev_trafo_thermal_fca_summary.csv`](results/ev_trafo_thermal_fca_summary.csv), [`results/ev_trafo_heatwave_stress.csv`](results/ev_trafo_heatwave_stress.csv), [`results/ev_fca_mv_qualification.csv`](results/ev_fca_mv_qualification.csv), [`results/ev_trafo_wear_indifference_frontier.csv`](results/ev_trafo_wear_indifference_frontier.csv), [`results/au_nem_thermal_fca_summary.csv`](results/au_nem_thermal_fca_summary.csv), [`results/cross_grid_de_vs_au_comparison.csv`](results/cross_grid_de_vs_au_comparison.csv), and [`results/telemetry_sample_anchor_bet2.csv`](results/telemetry_sample_anchor_bet2.csv).
+
+---
+
+### Peer-Review Defense Highlights (Sprints 1-2 & 30-Question Ledger)
+
+To close potential physics and thermal-model critiques across balanced distribution screening, cooling/life-cap sensitivities, and international normalization, `pipeline/reviewer_defense_sprints12.py` (`make defense`) runs five targeted stress suites and outputs Figs. 07-08 (`results/q*.csv`):
+
+![Grid Physics Defense (Q1-Q3)](results/figures/fig07_physics_defense_q1_q3.png)
+
+- **Coupling & System-Strength Gate (Q1 — [`q1_gamma_phase_transition.csv`](results/q1_gamma_phase_transition.csv)):** Across 12 five-bus configurations around `SimBench 1-HVMV-mixed-all-0-sw` Bus 369 (`S_sc = 52.51 MVA`), `G04` blows up lines to `183.18%` at `mean_gamma = 0.0922` (`max_pair_gamma = 0.8772`) while stiff cluster `G09` (`mean_gamma = 0.5796`, `eff_scr = 8.445`) passes Off-Peak cleanly—establishing the primary dual siting gate **`max_pair_gamma < 0.35` AND `min_eff_scr >= 8.0`** (with passive `mean_gamma <= 0.07` guard). `Lag090` Dunkelflaute collapse begins at `mean_gamma = 0.2776` (`eff_scr = 3.777`), while weak clusters (`eff_scr <= 2.865`) collapse even under `0.95` leading GFM.
+- **Overvoltage Push Cure via Voltage-Bounded `Q(V)` Droop (Q2 — [`q2_qv_droop_overvoltage_fix.csv`](results/q2_qv_droop_overvoltage_fix.csv)):** In `OffPeak_WithRES`, the unhosted `0_Baseline_NoHub` feeder subnet sits at `v_max = 1.08806 p.u.`. Fixed `0.95` leading GFM (`-6.574 MVAr`) pushes `v_max` up `+0.00248 p.u.` to `1.09054 p.u.`, whereas voltage-bounded `Q(V)` droop trims reactive export `82.1%` to `-1.176 MVAr`, holding `v_max = 1.08610 p.u.` while preserving `-6.548 MVAr` (`99.6%`) during `Dunkelflaute_Peak` (and cutting `0 MW` idle `v_max` to `1.08408 p.u.` under `S_rated` STATCOM `Q(V)`).
+- **Linear vs. AC-NR Drift Decomposition (Q3 — [`q3_linear_qv_drift_decomposition.csv`](results/q3_linear_qv_drift_decomposition.csv)):** In `Midday_Solar_Peak` on `1-MV-rural--0-sw`, unmodeled inductive `Q(V)` absorption (`+1.451 MVAr`) drives `0.02232 p.u.` RMSE (`68.3%` L2-component share / `47.5%` MSE share + `+42.3%` constructive covariance cross-term), inflating max voltage drift `2.4x` (`0.04132 -> 0.09725 p.u.`) and thermal traps (`11 -> 15 / 60`), whereas `Winter_Dunkelflaute_Peak` cuts max drift `5.9x` (`0.13982 -> 0.02364 p.u.` via `-1,021.6%` anti-phase cancellation).
+
+![Thermal Sensitivity & Cross-Grid Normalization (Q6-Q10, Q27)](results/figures/fig08_thermal_normalization_q6_q27.png)
+
+- **Cooling Failure, Gradients, Moisture & Tropical Nights (Q6-Q8, Q10 — [`q6_q10_thermal_sensitivity_suite.csv`](results/q6_q10_thermal_sensitivity_suite.csv)):** On `DE_Congested_Annual8760h` (winter peak `h = 642`, `k_max = 1.4752`), healthy ONAF suppresses `1_Flat20MW` (`128.99 deg C`) and `5b_EnEfG` (`135.37 deg C`) below `140 deg C`, but an `18 h` (`5.14 tau_o`) winter-peak fan failure converges back onto the ONAN ceiling (`141.76 / 147.45 deg C`, `1-4 h > 140 deg C`, `31-58 h > 130 deg C` aged-paper threshold). Under a `17 K` manufacturer gradient (`26 K` IEC default), `1_Flat20MW` and `5b_EnEfG` still log `8-18 h > 120 deg C` (`4%` wet threshold), and 5 consecutive `28 deg C` tropical nights push summer `PeakWeek` above `130 deg C`. Across every fan-fail, gradient, and heatwave sensitivity, `4_MCS_V2G_BESS_FCA` remains bounded at `94.87-106.11 deg C` (`0 h > 120 deg C`).
+- **Equal-`K` Normalization & Climate-Phase Rule (Q9 & Q27 — [`q9_q27_cross_grid_normalization.csv`](results/q9_q27_cross_grid_normalization.csv)):** Progressive normalization on `1_Flat20MW` (ONAN) collapses the raw AU/DE aging ratio `34.5x`—from `118.68x` (`Tier 1` raw AC) to `3.44x` (`Tier 2` 1.0 p.u. current) and **`2.75x`** (`Tier 3` equal-K `1.05`: `12.76%` vs `4.65%/yr`, matching the exponential effective-ambient differential $\Delta T_{\text{eff}} = 8.86\text{ K} \implies 2^{8.86/6} = 2.784\times$ within `1.2%`; pure climate accounts for `2.03x-2.93x` across scenarios). Sweeping a canonical cosine load (`0.35-1.15 K`, ONAN) proves afternoon `16:00` peaking accelerates Kraft aging **`2.10x`** in Germany (`1.71% -> 3.60%/yr`) and **`3.65x`** in Australian summer (`3.22% -> 11.75%/yr`) versus a `04:00` trough.
+
+---
+
+### Sprints 3–4 & Track D Pre-HIL Dynamic Verification (`Figs. 9–11`)
+
+| Policy, Carbon & Foresight Sensitivity (Sprint 3) | 3-Ph Unbalance, Truck V2G & `IV-N4SID` (Sprint 4) | Pre-HIL `150 ms` LVRT & `MaDIoT 3.0` (Track D) |
+| :---: | :---: | :---: |
+| ![Sprint 3 Policy Carbon Foresight](results/figures/fig09_policy_carbon_foresight.png) | ![Sprint 4 Unbalanced Mobility N4SID](results/figures/fig10_unbalanced_mobility_n4sid.png) | ![Track D LVRT and MaDIoT](results/figures/fig11_dynamic_lvrt_madiot.png) |
+
+- **Sprint 3 Policy, Carbon Proxy & Capped-Life Economics (`pipeline/sprint3_policy_carbon_foresight.py`, Fig. 9):**
+  - *Forecast Foresight Gap (`Q15`, `Q28`):* Replacing real-time full-foresight feedback (`192.64 MWh/yr` curtailed, `0 h > 0.98 K`) with noisy `24 h` causal rolling buffers (`5–15%` noise) raises curtailment `369.5–1,789.8 MWh/yr` (`33–119 h > 0.98 K`), while a static `07:00 D-1 + 90-min` freeze wastes **`15,283.04 MWh/yr`** (`+15,090.40 MWh`, `87 h > 0.98 K`, `104.91 °C`).
+  - *Stylized 3-Tier `LMCE` Carbon Proxy (`Q26`):* Using a stylized 3-tier marginal emissions proxy calibrated to residual-load/demand quantiles (not live SMARD/AEMO generator-level emissions), `3_Depot_G2V_Night` is simultaneously the cheapest (`86.66 AUD/MWh` AU) and dirtiest schedule in both regions (`435.5` vs `383.6 gCO2/kWh` DE; `622.1` vs `572.0 gCO2/kWh` AU), whereas carbon-aware `4b_LMCE_Aware_FCA` trims DE emissions to **`401.0 gCO2/kWh`** (`-16.0%` vs Flat) and `0.4216%/yr` LoL.
+  - *Capped Life, `CRF` WACC & Parametric Wear (`Q12`, `Q20`):* Enforcing a `40-yr` mechanical cap (`2.5%/yr` floor) and exact `8%` WACC Capital Recovery Factor (`CRF`) compresses avoided transformer credit `USD 246.6k -> USD 185.6k/yr` (`USD 51.67/MWh`), where parametric `45%` hybrid flywheel fade relief (`3,500 EFC`, `1.45x` `wAh` bounds) lifts `USD 235/kWh nonlinear_wah` from `-USD 33.0k/yr` (`0%` cut) to **`+USD 65.4k/yr`** (turning positive already at `22.5%` cut, `+USD 16.2k/yr`).
+- **Sprint 4 Three-Phase Unbalance, Freight Mobility & Control (`pipeline/sprint4_unbalanced_mobility_n4sid.py`, Fig. 10):**
+  - *3-Phase Erosion (`Q5`):* Full unbalanced `runpp_3ph` on `Bus 8 N-1` drops balanced hosting (`6.5 / 7.0 / 9.5 MW`) by **`14.3%–23.1%`** (`5.0 / 6.0 / 8.0 MW` at `30%` phase-A skew, `VUF <= 1.041%`).
+  - *Stochastic `NREL` Freight V2G (`Q19`):* Under `100` MC truck schedules (`40%` SoC commute floor, `0–20%` missed plug-in), `Vehicle_Only_V2G` yields `0.94–1.22 MW` P50 (`0.0%` N-1 compliance, `17.55–19.80 MWh/d` unmet peak-shaving deficit), whereas **`6 MW / 24 MWh BESS + V2G`** yields `6.94–7.22 MW`, cuts simulated unmet peak-shaving deficits **`85.1%–94.9%`** (to `0.89–2.95 MWh/d`), drops `theta_h` `13.5 °C`, and lifts passive N-1 compliance to **`45.0%`**.
+  - *`IV-N4SID` & `OCPP 2.1` Latency (`Q21`, `Q22`):* Closed-loop `Q(V)` blows up open-loop `N4SID` (`X_th` error `963.4%`); `±2%` `PRBS` + `IV-N4SID` recovers `X_th` to **`0.65%`** (`2.72%` `R/X` error, `0.0048 pu` ripple). A `60 s` cloud dropout during an `8 s` `+20%` BTM ramp causes `+0.180 K` overshoot (`+0.438 °C`), vs `0.000` for a `20 ms` local CT/PT loop.
+- **Track D Reduced-Order Positive-Sequence DAE Pre-HIL Screening (`pipeline/track_d_dynamic_emt_cyber_audit.py`, `SLP Tier: E2+`, Fig. 11):**
+  - *LVRT Weak-Grid Transition (`Q4`, `Q23`):* Using a reduced-order positive-sequence DAE pre-HIL screening model (not a full three-phase EMT study) under a `150 ms 0.25 p.u.` sag at `SCR = 2.36`, `GFL_SRF_PLL` trips (`108.80 deg`), while `GFM_VSM_Droop` rides through (`62.59 deg`, `V_min = 0.716 pu`, `1.09 s` recovery, flagging `emt_hil_gate_required = True` below `SCR 3.5`). Note: full 3-phase EMT, `E3` (`OPAL-RT` HIL), and `E4` pilot field trials remain outside software scope.
+  - *MaDIoT 3.0 Cyber Blast (`Q24`):* Unclamped `100 ms` `25–50%` attacks on a `2 GW / 10 GW` area trigger ENTSO-E `49.2 Hz` UFLS (`48.97–46.55 Hz`, `0.931 Hz/s` RoCoF); hardware **`6%/min` ramp clamp + `P(f)` droop** holds **`49.990 Hz`** (`<= 0.002 Hz/s`, zero trips).
 
 ---
 
 ## Research Scope
 
-### Primary Focus — Anchor Bet 1 (`33 kV` Large-Load & MCS Hub Thermal Recovery, PCC M&V & FCA Economics)
-- **Corridor Splitting & Electrical Decoupling:** Evaluate single-point vs. split `33 kV` heavy-duty megawatt charging hubs (`MCS 3.2 >= 1 MW` highway posts and nocturnal depots) and `500 kW` commercial DC fast-charging cabinets across electrically coupled (`|Z_ik / Z_ii| >= 0.20`) and decoupled (`|Z_ik / Z_ii| < 0.05`) `132/33 kV` buses, including GFM BESS reactive voltage support (`0.95` leading PF).
-- **Cross-Sector Thermal & Archetype Comparison (`IEC 60076-7`):** Compare diurnal `MCS`/depot charging duty cycles against flat `24/7` (`1_Flat20MW_DC_Ref`) and pulsed AI training workloads (`5_AI_DC_Pulsed_Hybrid_BESS` with optional `EnEfG §11` heat-pump electrical uplift) on the same `N-1` `25 MVA` zone transformer (`K_recharge <= 0.98`, bubbling limits, Kraft `98 deg C` and thermally upgraded paper `110 deg C` aging).
-- **Closed-Loop PCC M&V Qualification:** Qualify curtailed capacity at the Point of Common Coupling (`pipeline/telemetry_export.py`) using `pcc_delta_power_variance(...)` (baseline-meter covariance propagation) and `conservative_capacity_bound(...)` ($C_{L,k}$) across `GRST R1–R5` stress regimes at `SLP Tier E2` (with `E3 HIL/PHIL` & EMT flagged above `30%` converter-to-`S_sc`, plus cyber-physical `MaDIoT 3.0` linkage for coupled VPP herd shocks).
-- **FCA Curtailment & Hybrid Storage / Wear Indifference Frontier:** Model MITNETZ-style FCA constraints (scheduled ramp-rate limits and winter Dunkelflaute minimum-import entitlements) alongside EV battery wear bounds (`$118–$300/kWh`, linear BDM vs. nonlinear `wAh`, and optimal-SoC life-extension counter-evidence) plus a `20%` kinetic flywheel + `80%` LFP hybrid smoothing sensitivity.
-- **Layer 1 (G2V) vs. Layer 2 (V2G + `IEC 60076-7`) Peer-Review Validation Benchmark:** Quantify linear `Z_bus` triage clearance rates, linear-vs-Newton-Raphson `(P, Q)` / `Q(V)` droop drift, and incremental V2G hosting capacity unlocked before voltage or `IEC 60076-7` thermal cool-down limits bind (`pipeline/ev_hub_split_audit.py`).
+### Primary Focus — Anchor Bet 1 (`20–33 kV` Large-Load & MCS Hub Thermal Recovery, PCC M&V & FCA Economics)
+- **Corridor Splitting & Electrical Decoupling:** Evaluate single-point vs. split megawatt charging hubs (`MCS 3.2 >= 1 MW` highway posts and nocturnal depots) across electrically coupled (`|Z_ik / Z_ii| >= 0.20`) and decoupled (`|Z_ik / Z_ii| < 0.05`) `20 kV` / `33 kV` buses, including GFM BESS reactive support (`0.95` leading and `Q(V)` droop).
+- **Cross-Sector Thermal & Archetype Comparison (`IEC 60076-7`):** Compare diurnal `MCS`/depot charging duty cycles against flat `24/7` (`1_Flat20MW_DC_Ref`) and pulsed AI training workloads (`5_AI_DC_Pulsed_Hybrid_BESS` with optional `EnEfG §11` heat-pump electrical uplift) on the same `N-1` `25 MVA` zone transformer (`K_recharge <= 0.98`, bubbling limits, Kraft `98 °C` and TUP `110 °C` aging).
+- **Closed-Loop PCC M&V Qualification:** Qualify curtailed capacity at the Point of Common Coupling ([`pipeline/telemetry_export.py`](pipeline/telemetry_export.py)) using `pcc_delta_power_variance(...)` and `conservative_capacity_bound(...)` ($C_{L,k}$) across `GRST R1–R5` stress regimes at `SLP Tier E2`.
+- **FCA Curtailment & Hybrid Storage / Wear Indifference Frontier:** Model MITNETZ-style FCA constraints (`23:00–05:00` night window, `25%` Dunkelflaute floor, `6%/min` ramp limit, `FCR <= 25%` / `aFRR <= 30%`) alongside EV battery wear (`$118–$300/kWh`, linear BDM vs. nonlinear `wAh`, `+9%` optimal-SoC life extension) and `20%` kinetic flywheel + `80%` LFP smoothing.
+- **Layer 1 (G2V) vs. Layer 2 (V2G + `IEC 60076-7`) Validation Benchmark:** Quantify linear `Z_bus` triage clearance rates, linear-vs-AC-NR `Q(V)` drift, and incremental V2G hosting capacity ([`pipeline/ev_hub_split_audit.py`](pipeline/ev_hub_split_audit.py)).
 
 ### Downstream Interface Hook — Anchor Bet 2 (Blind `[P, Q, V]` Grid Stiffness Estimation)
-- `pipeline/telemetry_export.py` defines a standardized `[timestamp, bus_id, p_mw, q_mvar, v_pu, k_trafo]` schema designed for downstream output-only `N4SID-Kalman` state and grid-stiffness estimation across `OCPP 2.1` and `ISO 15118-20` metering boundaries (`DC_BPT`, `AC_BPT_DER`, `V2G-Split`) where utility `Y_bus` matrices and behind-the-meter site loads are unobservable (targeting open-source protocol stacks `SwitchEV/iso15118`, `EVerest/libiso15118`, and `mobilityhouse/ocpp` per [`plan/verified_sources.md`](plan/verified_sources.md)).
+- [`pipeline/telemetry_export.py`](pipeline/telemetry_export.py) enforces `[timestamp, bus_id, p_mw, q_mvar, v_pu, k_trafo]` telemetry formatting for downstream output-only `N4SID-Kalman` estimation across `OCPP 2.1` and `ISO 15118-20` interfaces (`SwitchEV/iso15118`, `EVerest/libiso15118`, `mobilityhouse/ocpp` per [`plan/verified_sources.md`](plan/verified_sources.md)).
 
 ### Explicitly Out of Scope
 - Residential LV (`415 V`) Volt-VAR / Volt-Watt saturation and Time-of-Use rebound replication.
 - Full agent-based spatio-temporal travel/mobility simulation.
-- Sub-cycle electromagnetic transient (EMT / PSCAD) fault-current and protection-relay design (this repo enforces the steady-state/RMS passive-model boundary gate when converter capacity exceeds `30%` of local short-circuit capacity `S_sc`, flagging EMT modeling as the mandatory downstream check).
-- LaTeX monograph typesetting or manuscript build pipelines.
+- Sub-cycle electromagnetic transient (EMT / PSCAD) relay design (flagged via the `30%` converter-to-`S_sc` gate).
+- LaTeX monograph typesetting.
 
 ---
 
 ## Open-Data & Reproducibility Policy
 
-1. **100% Public Open-Data Benchmarks Only:** Every network model, load trace, charging profile, tariff structure, and standard parameter used in this repository must come exclusively from publicly documented open benchmarks and peer-reviewed or regulatory sources:
-   - `egrimod-nem` synthetic Australian NEM transmission backbone
-   - AEMO MMSDM 2017 public half-hourly demand intervals
-   - CSIRO / ARENA National LV Feeder Taxonomy (`Network R`)
-   - CIGRE LV and MV benchmark networks, IEEE 118-bus and IEEE 300-bus test systems
-   - `SimBench` and TUM-EMT Open Energy Data Collection synthetic European grids
-   - Published open-access dynamic uni-/bidirectional EV charging datasets and public `Caltech ACN-Data` traces
-   - Public regulatory documents and technical standards (`IEC 60076-7:2018`, `VDE-AR-N 4110`, `CSIP-AUS`, `OCPP 2.1`, `ISO 15118-20`)
-2. **Strict Separation from Proprietary Information:** Zero proprietary employer or OEM telemetry, internal hardware specifications, confidential field logs, private siting tools, or branded product identifiers may enter this repository, its commit history, its datasets, or derived manuscripts.
-3. **Two-Tier Citation Discipline:** External literature leads, dataset licenses, and regulatory numbers tracked in [`plan/verified_sources.md`](plan/verified_sources.md) must pass primary-source live verification before being cited or hard-coded into simulation sweeps.
-4. **Deterministic Verification:** All core helpers, dataset manifests, schema contracts, and physics assertions must be covered by reproducible unit tests in `tests/`.
+1. **100% Public Open-Data Benchmarks Only:** Every network model, load trace, charging profile, and weather record comes exclusively from public open benchmarks and peer-reviewed or regulatory sources (`egrimod-nem`, `AEMO MMSDM 2017`, `SimBench 1-HVMV-mixed` / `1-MV-rural`, `NREL HDEV Depot`, `Fraunhofer VESUVIO`, `Open-Meteo` Berlin/Brandenburg `2025`, `Zenodo 14065331`, `IEC 60076-7:2018`, `VDE-AR-N 4110`, `OCPP 2.1`, `ISO 15118-20`).
+2. **Strict Separation from Proprietary Information:** Zero proprietary employer or OEM telemetry, confidential field logs, or branded product identifiers may enter this repository, its commit history, its datasets, or derived manuscripts. Raw downloaded datasets live strictly locally in gitignored `data/raw/`.
+3. **Two-Tier Citation Discipline:** External leads tracked in [`plan/verified_sources.md`](plan/verified_sources.md) undergo primary-source live verification.
+4. **Deterministic Verification:** Core helpers, dataset manifests, schema contracts, ODE steady states, and CSV/figure integrity are covered by reproducible tests in [`tests/test_physics_reproducibility.py`](tests/test_physics_reproducibility.py).
 
 ---
 
@@ -53,32 +136,40 @@ This repository houses a cleanroom, vendor-neutral power-systems research worksp
 
 ```text
 open-mcs-v2g-thermal-audit/
-├── README.md                              # Project scope, Open-Data & Reproducibility Policy, baselines
+├── README.md                              # Narrative findings, visual figures, scope & open-data policy
 ├── LICENSE                                # Apache License, Version 2.0
+├── CITATION.cff                           # Machine-readable v1.0.0 Zenodo/academic citation manifest
 ├── CONTRIBUTING.md                        # Cleanroom, citation-verification & testing contribution guide
 ├── pyproject.toml                         # Python >=3.11 package & dependency manifest
-├── .gitignore                             # Ignore venvs, raw downloads, caches, temp outputs
-├── Makefile                               # setup, test, audit, plots, clean targets
+├── .gitignore                             # Ignores .venv/, data/raw/, caches & local-only drafts
+├── Makefile                               # setup, test, data-status, audit, defense, sprint3/4, track-d, plots, mcp, all
 ├── plan/
-│   ├── v2g_g2v_research_roadmap.md        # Cleanroom multi-tier V2G/G2V strategic roadmap
-│   └── verified_sources.md                # Live-check tracker for Day 2-3 sources & DOIs
+│   └── verified_sources.md                # Live-check tracker for external datasets & DOIs
 ├── data/
-│   ├── .gitkeep
-│   └── fetch_open_data.py                 # Public open-benchmark manifest & verification status
+│   └── fetch_open_data.py                 # Public open-benchmark downloader & local inventory
+├── mcp_server/
+│   ├── server.py                          # Local stdio MCPServer wrapper over pipeline/ tools & digests
+│   ├── schemas.py                         # Strict pydantic bounds (max 8,760 thermal steps)
+│   └── README.md                          # Claude Desktop, Cursor & VS Code MCP setup guide
 ├── pipeline/
-│   ├── __init__.py
-│   ├── grid_common.py                     # Z_bus/SCR screening constants & PF reactive math
-│   ├── ev_duty_cycles.py                  # Scenarios, GRST/SLP tiers, FCA, hybrid storage & wear configs
-│   ├── ev_hub_split_audit.py              # Layer 1/2 drift/hosting metrics & Week-2 AC split stub
-│   ├── ev_trafo_thermal_fca_audit.py      # Week-3 stub: IEC 60076-7 thermal + FCA + wear frontier
-│   └── telemetry_export.py                # Anchor Bet 2 schema + closed-loop PCC M&V helpers
+│   ├── grid_common.py                     # Grounded Y_th/Z_bus extraction, gamma_ij & PF math
+│   ├── ev_duty_cycles.py                  # NREL/VESUVIO duty cycles, GRST/SLP & MITNETZ FCA guards
+│   ├── ev_hub_split_audit.py              # Exp A (Z_bus split) & Exp B (Layer 1/2 Q(V) validation)
+│   ├── ev_trafo_thermal_fca_audit.py      # DE 8,760 h IEC 60076-7 thermal, heatwave, FCA & wear audit
+│   ├── cross_grid_replication_audit.py    # AU egrimod-nem/AEMO vs. DE SimBench cross-grid audit
+│   ├── reviewer_defense_sprints12.py      # Sprints 1 & 2 (Q1-Q3, Q6-Q10, Q27)
+│   ├── sprint3_policy_carbon_foresight.py # Sprint 3 (Q11, Q15, Q20, Q26, Q28)
+│   ├── sprint4_unbalanced_mobility_n4sid.py # Sprint 4 (Q5 3-ph, Q19 MC trucks, Q21 IV-N4SID, Q22 OCPP)
+│   ├── track_d_dynamic_emt_cyber_audit.py # Track D E2+ ODE (Q4/Q23 150 ms LVRT, Q24 MaDIoT 3.0)
+│   └── telemetry_export.py                # Anchor Bet 2 schema & closed-loop PCC M&V helpers
 ├── scripts/
-│   └── .gitkeep                           # Publication figure generation scripts (Week 4)
+│   └── plot_publication_figures.py        # Generates 11 high-signal 300 dpi figures in results/figures/
 ├── results/
-│   └── .gitkeep                           # Reproducible audit CSV/JSON outputs
+│   ├── *.csv & *.json                     # Reproducible Exp A/B, DE/AU, Sprints 1-4 & Track D outputs
+│   └── figures/*.png                      # Publication figures (Figs. 1-11)
 └── tests/
-    ├── __init__.py
-    └── test_physics_reproducibility.py    # Deterministic physics, policy & schema verification tests
+    ├── test_physics_reproducibility.py    # Deterministic physics, ODE, schema & artifact checks
+    └── test_mcp_server.py                 # MCP tools, resources, prompts, bounds & cleanroom checks
 ```
 
 ---
@@ -89,15 +180,15 @@ open-mcs-v2g-thermal-audit/
 # 1. Create isolated Python 3.12 environment via uv and install editable package + dev tools
 make setup
 
-# 2. Run deterministic unit tests
-make test
-
-# 3. Inspect registered public open-data benchmark manifest & local disk inventory
+# 2. Verify registered public open-data benchmarks & local data/raw/ inventory
 python data/fetch_open_data.py --list
 make data-status
 
-# 4. Run pipeline audit entrypoints (full AC & thermal solvers landing in Weeks 2-3)
-make audit
+# 3. Run full pipeline (Exp A/B, DE/AU thermal, Sprints 1-4, Track D, Figs. 1-11 & tests)
+make all
+
+# 4. Launch the local stdio MCP server (see mcp_server/README.md for client configs)
+make mcp
 ```
 
 ---

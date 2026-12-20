@@ -1,0 +1,37 @@
+regime,grid_region,dominant_stress_season,cooling,scenario,k_max,theta_o_min_summer_c,theta_h_max_base_c,theta_h_max_hw5_c,hours_gt_110c_base_yr,hours_gt_140c_base_yr,hours_gt_140c_hw5_yr,f_aa_kraft,lol_pct_yr_kraft,implied_life_yr_kraft,bess_shave_mwh_yr,fca_curtailed_mwh_yr,c_qualified_lower_mw_rho0
+DE_SimBench_Base_25MVA,DE Brandenburg (110/20 kV Rural 1.0x),Winter_Dunkelflaute_NetLoad,ONAN,0_Baseline,0.5251,25.62,60.56,57.51,0.0,0.0,0.0,0.0004,0.0017,999.9,0.0,0.0,0.0
+DE_SimBench_Base_25MVA,DE Brandenburg (110/20 kV Rural 1.0x),Winter_Dunkelflaute_NetLoad,ONAN,1_Flat20MW_DC_Ref,1.1454,48.23,112.48,117.48,10.0,0.0,0.0,0.2173,1.0577,94.55,0.0,0.0,0.0
+DE_SimBench_Base_25MVA,DE Brandenburg (110/20 kV Rural 1.0x),Winter_Dunkelflaute_NetLoad,ONAN,2_MCS_Day_Peak,1.1236,27.45,98.65,103.65,0.0,0.0,0.0,0.0211,0.1027,973.26,0.0,0.0,0.0
+DE_SimBench_Base_25MVA,DE Brandenburg (110/20 kV Rural 1.0x),Winter_Dunkelflaute_NetLoad,ONAN,3_Depot_G2V_Night,1.0592,29.65,103.2,105.66,0.0,0.0,0.0,0.0398,0.1937,516.13,0.0,0.0,0.0
+DE_SimBench_Base_25MVA,DE Brandenburg (110/20 kV Rural 1.0x),Winter_Dunkelflaute_NetLoad,ONAN,4_MCS_V2G_BESS_FCA,0.95,35.9,93.96,97.4,0.0,0.0,0.0,0.0211,0.1027,973.27,0.02,0.0,0.022
+DE_SimBench_Base_25MVA,DE Brandenburg (110/20 kV Rural 1.0x),Winter_Dunkelflaute_NetLoad,ONAN,5_AI_DC_Pulsed_Hybrid_BESS,1.0053,36.48,98.25,101.28,0.0,0.0,0.0,0.0306,0.1489,671.55,0.0,0.0,0.0
+DE_SimBench_Base_25MVA,DE Brandenburg (110/20 kV Rural 1.0x),Winter_Dunkelflaute_NetLoad,ONAF,0_Baseline,0.5251,23.54,58.37,55.32,0.0,0.0,0.0,0.0003,0.0014,999.9,0.0,0.0,0.0
+DE_SimBench_Base_25MVA,DE Brandenburg (110/20 kV Rural 1.0x),Winter_Dunkelflaute_NetLoad,ONAF,1_Flat20MW_DC_Ref,1.1454,42.59,105.5,110.5,0.0,0.0,0.0,0.0914,0.4449,224.75,0.0,0.0,0.0
+DE_SimBench_Base_25MVA,DE Brandenburg (110/20 kV Rural 1.0x),Winter_Dunkelflaute_NetLoad,ONAF,2_MCS_Day_Peak,1.1236,25.14,93.63,98.63,0.0,0.0,0.0,0.0112,0.0545,999.9,0.0,0.0,0.0
+DE_SimBench_Base_25MVA,DE Brandenburg (110/20 kV Rural 1.0x),Winter_Dunkelflaute_NetLoad,ONAF,3_Depot_G2V_Night,1.0592,27.13,96.9,100.12,0.0,0.0,0.0,0.0192,0.0934,999.9,0.0,0.0,0.0
+DE_SimBench_Base_25MVA,DE Brandenburg (110/20 kV Rural 1.0x),Winter_Dunkelflaute_NetLoad,ONAF,4_MCS_V2G_BESS_FCA,0.95,31.87,87.71,91.94,0.0,0.0,0.0,0.0111,0.0539,999.9,0.02,0.0,0.022
+DE_SimBench_Base_25MVA,DE Brandenburg (110/20 kV Rural 1.0x),Winter_Dunkelflaute_NetLoad,ONAF,5_AI_DC_Pulsed_Hybrid_BESS,1.0053,31.51,92.82,97.82,0.0,0.0,0.0,0.0171,0.0833,999.9,0.0,0.0,0.0
+DE_SimBench_Congested_25MVA,DE Brandenburg (110/20 kV Congested 2.0x),Winter_Dunkelflaute_NetLoad,ONAN,0_Baseline,0.4949,25.23,52.19,57.19,0.0,0.0,0.0,0.0004,0.0018,999.9,0.0,0.0,0.0
+DE_SimBench_Congested_25MVA,DE Brandenburg (110/20 kV Congested 2.0x),Winter_Dunkelflaute_NetLoad,ONAN,1_Flat20MW_DC_Ref,1.4752,53.51,141.76,132.95,1568.0,1.0,0.0,2.6228,12.7645,7.83,0.0,0.0,0.0
+DE_SimBench_Congested_25MVA,DE Brandenburg (110/20 kV Congested 2.0x),Winter_Dunkelflaute_NetLoad,ONAN,2_MCS_Day_Peak,1.4723,28.77,124.18,120.67,147.0,0.0,0.0,0.3027,1.4732,67.88,0.0,0.0,0.0
+DE_SimBench_Congested_25MVA,DE Brandenburg (110/20 kV Congested 2.0x),Winter_Dunkelflaute_NetLoad,ONAN,3_Depot_G2V_Night,1.3316,32.11,122.08,118.19,115.0,0.0,0.0,0.281,1.3677,73.12,0.0,0.0,0.0
+DE_SimBench_Congested_25MVA,DE Brandenburg (110/20 kV Congested 2.0x),Winter_Dunkelflaute_NetLoad,ONAN,4_MCS_V2G_BESS_FCA,0.98,39.3,103.11,108.11,0.0,0.0,0.0,0.0892,0.4341,230.38,1589.48,192.64,1.364
+DE_SimBench_Congested_25MVA,DE Brandenburg (110/20 kV Congested 2.0x),Winter_Dunkelflaute_NetLoad,ONAN,5_AI_DC_Pulsed_Hybrid_BESS,1.2963,38.97,117.95,112.92,17.0,0.0,0.0,0.1938,0.9433,106.01,0.0,0.0,0.0
+DE_SimBench_Congested_25MVA,DE Brandenburg (110/20 kV Congested 2.0x),Winter_Dunkelflaute_NetLoad,ONAF,0_Baseline,0.4949,23.23,50.68,55.68,0.0,0.0,0.0,0.0003,0.0015,999.9,0.0,0.0,0.0
+DE_SimBench_Congested_25MVA,DE Brandenburg (110/20 kV Congested 2.0x),Winter_Dunkelflaute_NetLoad,ONAF,1_Flat20MW_DC_Ref,1.4752,46.61,128.99,124.51,396.0,0.0,0.0,0.8333,4.0552,24.66,0.0,0.0,0.0
+DE_SimBench_Congested_25MVA,DE Brandenburg (110/20 kV Congested 2.0x),Winter_Dunkelflaute_NetLoad,ONAF,2_MCS_Day_Peak,1.4723,26.28,116.37,114.19,17.0,0.0,0.0,0.122,0.5936,168.47,0.0,0.0,0.0
+DE_SimBench_Congested_25MVA,DE Brandenburg (110/20 kV Congested 2.0x),Winter_Dunkelflaute_NetLoad,ONAF,3_Depot_G2V_Night,1.3316,29.41,114.39,111.81,9.0,0.0,0.0,0.1133,0.5513,181.4,0.0,0.0,0.0
+DE_SimBench_Congested_25MVA,DE Brandenburg (110/20 kV Congested 2.0x),Winter_Dunkelflaute_NetLoad,ONAF,4_MCS_V2G_BESS_FCA,0.98,34.7,96.48,101.48,0.0,0.0,0.0,0.0409,0.1991,502.15,1589.48,192.64,1.364
+DE_SimBench_Congested_25MVA,DE Brandenburg (110/20 kV Congested 2.0x),Winter_Dunkelflaute_NetLoad,ONAF,5_AI_DC_Pulsed_Hybrid_BESS,1.2963,33.1,108.87,108.52,0.0,0.0,0.0,0.0908,0.4419,226.27,0.0,0.0,0.0
+AU_NEM_Node926_25MVA,AU NEM Node 926 (132/33 kV Mulwala-Finley),Summer_AirCon_Heatwave,ONAN,0_Baseline,0.3536,32.78,59.08,64.08,0.0,0.0,0.0,0.0012,0.006,999.9,0.0,0.0,0.0
+AU_NEM_Node926_25MVA,AU NEM Node 926 (132/33 kV Mulwala-Finley),Summer_AirCon_Heatwave,ONAN,1_Flat20MW_DC_Ref,1.6167,89.69,186.76,191.76,8760.0,1835.5,2083.8,311.276,1514.8764,0.07,0.0,0.0,0.0
+AU_NEM_Node926_25MVA,AU NEM Node 926 (132/33 kV Mulwala-Finley),Summer_AirCon_Heatwave,ONAN,2_MCS_Day_Peak,1.5352,40.7,164.83,169.83,2043.4,209.4,317.1,17.4376,84.8629,1.18,0.0,0.0,0.0
+AU_NEM_Node926_25MVA,AU NEM Node 926 (132/33 kV Mulwala-Finley),Summer_AirCon_Heatwave,ONAN,3_Depot_G2V_Night,1.4544,44.4,156.24,161.24,2326.1,118.2,261.8,10.5764,51.4716,1.94,0.0,0.0,0.0
+AU_NEM_Node926_25MVA,AU NEM Node 926 (132/33 kV Mulwala-Finley),Summer_AirCon_Heatwave,ONAN,4_MCS_V2G_BESS_FCA,0.98,61.56,108.09,113.09,0.0,0.0,0.0,0.5037,2.4515,40.79,2169.6,801.8,0.983
+AU_NEM_Node926_25MVA,AU NEM Node 926 (132/33 kV Mulwala-Finley),Summer_AirCon_Heatwave,ONAN,5_AI_DC_Pulsed_Hybrid_BESS,1.202,54.28,130.95,135.95,549.0,0.0,0.0,1.263,6.1464,16.27,0.0,0.0,0.0
+AU_NEM_Node926_25MVA,AU NEM Node 926 (132/33 kV Mulwala-Finley),Summer_AirCon_Heatwave,ONAF,0_Baseline,0.3536,30.57,56.8,61.8,0.0,0.0,0.0,0.001,0.0048,999.9,0.0,0.0,0.0
+AU_NEM_Node926_25MVA,AU NEM Node 926 (132/33 kV Mulwala-Finley),Summer_AirCon_Heatwave,ONAF,1_Flat20MW_DC_Ref,1.6167,78.48,171.71,176.71,7403.2,604.3,936.4,66.117,321.7696,0.31,0.0,0.0,0.0
+AU_NEM_Node926_25MVA,AU NEM Node 926 (132/33 kV Mulwala-Finley),Summer_AirCon_Heatwave,ONAF,2_MCS_Day_Peak,1.5352,37.3,153.89,158.89,1488.4,71.8,134.6,5.5938,27.2233,3.67,0.0,0.0,0.0
+AU_NEM_Node926_25MVA,AU NEM Node 926 (132/33 kV Mulwala-Finley),Summer_AirCon_Heatwave,ONAF,3_Depot_G2V_Night,1.4544,41.12,145.64,150.64,1798.1,19.4,40.4,3.3298,16.2052,6.17,0.0,0.0,0.0
+AU_NEM_Node926_25MVA,AU NEM Node 926 (132/33 kV Mulwala-Finley),Summer_AirCon_Heatwave,ONAF,4_MCS_V2G_BESS_FCA,0.98,54.43,100.97,105.97,0.0,0.0,0.0,0.2219,1.0797,92.61,2169.6,801.8,0.983
+AU_NEM_Node926_25MVA,AU NEM Node 926 (132/33 kV Mulwala-Finley),Summer_AirCon_Heatwave,ONAF,5_AI_DC_Pulsed_Hybrid_BESS,1.202,46.0,122.65,127.65,233.4,0.0,0.0,0.5802,2.8234,35.42,0.0,0.0,0.0

@@ -1,0 +1,9 @@
+slp_tier,scr,converter_mode,max_abs_angle_deg,pll_loss_of_sync,v_pcc_min_pu,post_fault_recovery_s,lvrt_pass,emt_hil_gate_required
+E2+_TimeDomain_DAE_PreHIL_Gate,2.36,GFL_SRF_PLL,108.8,True,0.4242,9.999,False,True
+E2+_TimeDomain_DAE_PreHIL_Gate,2.36,GFM_VSM_Droop,62.59,False,0.7159,1.09,True,True
+E2+_TimeDomain_DAE_PreHIL_Gate,3.78,GFL_SRF_PLL,47.89,False,0.3543,0.136,True,False
+E2+_TimeDomain_DAE_PreHIL_Gate,3.78,GFM_VSM_Droop,56.49,False,0.5455,1.018,True,False
+E2+_TimeDomain_DAE_PreHIL_Gate,8.2,GFL_SRF_PLL,11.2,False,0.2923,0.006,True,False
+E2+_TimeDomain_DAE_PreHIL_Gate,8.2,GFM_VSM_Droop,52.02,False,0.3894,0.942,True,False
+E2+_TimeDomain_DAE_PreHIL_Gate,13.13,GFL_SRF_PLL,6.97,False,0.2748,0.0,True,False
+E2+_TimeDomain_DAE_PreHIL_Gate,13.13,GFM_VSM_Droop,50.75,False,0.3382,0.928,True,False

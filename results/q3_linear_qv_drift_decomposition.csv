@@ -1,0 +1,5 @@
+state,direction,layer_case,mean_q_assumed_mvar,mean_q_actual_mvar,max_abs_drift_pu,rmse_drift_pu,mean_abs_dv_unmodeled_qv_pu,max_abs_dv_unmodeled_qv_pu,mean_abs_dv_nonlinear_pu,max_abs_dv_nonlinear_pu,rmse_qv_component_pu,rmse_nonlinear_component_pu,qv_share_of_rmse_pct,nonlinear_share_of_rmse_pct,false_safe_stat_count,thermal_traps_stat_count
+Winter_Dunkelflaute_Peak,G2V_Import,Layer1_G2V_Lag095,1.643,1.643,0.13982,0.02921,0.0,0.0,0.01259,0.13982,0.0,0.02921,0.0,100.0,3,10
+Winter_Dunkelflaute_Peak,G2V_Import,Layer2_G2V_DroopQV,0.0,-0.741,0.02364,0.00741,0.00943,0.05852,0.0078,0.06989,0.01902,0.01594,54.4,45.6,0,12
+Midday_Solar_Peak,V2G_Export,Layer1_V2G_Unity,0.0,0.0,0.04132,0.01131,0.0,0.0,0.0075,0.04132,0.0,0.01131,0.0,100.0,0,11
+Midday_Solar_Peak,V2G_Export,Layer2_V2G_DroopQV,0.0,1.451,0.09725,0.03238,0.01589,0.05852,0.00677,0.03873,0.02232,0.01034,68.3,31.7,0,15

@@ -1,0 +1,6 @@
+forecast_mode,safety_buffer_k,curtailment_mwh,extra_curtailment_mwh,bess_shave_mwh,foresight_retention_pct,k_max,hours_gt_098k,theta_h_max_c,lol_pct_yr_kraft
+Dynamic_RealTime_FullForesight,0.0,192.64,0.0,1589.48,100.0,0.98,0,103.11,0.4341
+Rolling_24h_Causal_Noise5pct,0.0175,369.49,176.85,2026.3,100.0,1.017,33,103.11,0.4072
+Rolling_24h_Causal_Noise10pct,0.035,838.1,645.46,2529.24,100.0,1.083,84,103.11,0.3812
+Rolling_24h_Causal_Noise15pct,0.0525,1789.77,1597.13,2935.62,100.0,1.1105,119,103.07,0.3534
+Static_D1_0700_Band_90minGate,0.06,15283.04,15090.4,862.46,100.0,1.1175,87,104.91,0.2125

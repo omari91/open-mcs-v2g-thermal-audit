@@ -1,0 +1,8 @@
+section,state,direction,layer_case,n_requests_total,n_converged,linear_clearance_tight_095_105_pct,linear_clearance_stat_090_110_pct,false_safe_tight_count,false_safe_stat_count,voltage_safe_thermal_trap_tight_count,voltage_safe_thermal_trap_stat_count,max_abs_vm_drift_pu,rmse_vm_drift_pu,probe_bus_id,probe_s_sc_mva,max_mw_tight_095_only,max_mw_stat_090_only,max_mw_joint_tight_plus_n1_trafo,max_mw_joint_stat_plus_n1_trafo,delta_joint_mw_vs_layer1,delta_joint_pct_vs_layer1
+B1_Drift_and_Triage,Winter_Dunkelflaute_Peak,G2V_Import,Layer1_G2V_Lag095,60,60,61.67,83.33,0,3,6,10,0.13982,0.02921,-1,105.46,,,,,,
+B1_Drift_and_Triage,Winter_Dunkelflaute_Peak,G2V_Import,Layer2_G2V_DroopQV,60,60,75.0,90.0,0,0,9,12,0.02364,0.00741,-1,105.46,,,,,,
+B1_Drift_and_Triage,Midday_Solar_Peak,V2G_Export,Layer1_V2G_Unity,60,60,30.0,75.0,0,0,2,11,0.04132,0.01131,-1,105.46,,,,,,
+B1_Drift_and_Triage,Midday_Solar_Peak,V2G_Export,Layer2_V2G_DroopQV,60,60,30.0,75.0,0,0,2,15,0.09725,0.03238,-1,105.46,,,,,,
+B2_Hosting_Sweep_N1,Winter_Dunkelflaute_Peak,G2V_Sweep_0.5_to_26MW,Layer1_G2V_Only_Lag090,52,18,,,-1,-1,-1,-1,,,8,105.46,5.5,9.0,5.5,5.5,0.0,0.0
+B2_Hosting_Sweep_N1,Winter_Dunkelflaute_Peak,G2V_Sweep_0.5_to_26MW,Layer2_G2V_Plus_GFM_Q_Lead095,52,42,,,-1,-1,-1,-1,,,8,105.46,14.5,21.0,6.5,6.5,1.0,18.18
+B2_Hosting_Sweep_N1,Winter_Dunkelflaute_Peak,G2V_Sweep_0.5_to_26MW,Layer2_G2V_Plus_25pct_V2G_Shave_Lead095,52,52,,,-1,-1,-1,-1,,,8,105.46,19.0,26.0,8.5,8.5,3.0,54.55

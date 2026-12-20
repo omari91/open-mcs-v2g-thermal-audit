@@ -1,0 +1,7 @@
+missed_plugin_pct,architecture,firm_evening_v2g_p10_mw,firm_evening_v2g_p50_mw,firm_evening_v2g_p90_mw,stranded_energy_mwh_day,peak_k_p90,peak_theta_h_p90_c,n1_compliance_rate_pct
+0.0,Vehicle_Only_V2G,0.97,1.218,1.41,17.546,1.1748,103.7,0.0
+0.0,Stationary_6MW_24MWh_BESS_Plus_V2G,6.97,7.218,7.41,0.888,1.0355,90.21,45.0
+10.0,Vehicle_Only_V2G,0.922,1.155,1.356,18.185,1.1773,104.06,0.0
+10.0,Stationary_6MW_24MWh_BESS_Plus_V2G,6.922,7.155,7.356,1.393,1.042,90.93,30.0
+20.0,Vehicle_Only_V2G,0.757,0.944,1.232,19.801,1.1868,104.98,0.0
+20.0,Stationary_6MW_24MWh_BESS_Plus_V2G,6.757,6.944,7.232,2.945,1.0918,94.88,9.0

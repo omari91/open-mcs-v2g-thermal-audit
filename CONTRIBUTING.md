@@ -42,6 +42,19 @@ Thank you for your interest in contributing to `open-mcs-v2g-thermal-audit`. Bec
 - **Layer 1 vs. Layer 2 Benchmarking:** When changing screening heuristics or bidirectional dispatch rules, verify deterministic metrics in `pipeline/ev_hub_split_audit.py` (`triage_clearance_rate`, `incremental_v2g_hosting`, and linear-vs-NR drift) and closed-loop PCC M&V bounds in `pipeline/telemetry_export.py`.
 - **Unit Test Requirement:** Every new physics helper, dataset entry, schema change, or solver must include reproducible unit tests in [`tests/test_physics_reproducibility.py`](tests/test_physics_reproducibility.py) covering nominal behavior and invalid/boundary inputs.
 
+### File & Asset Naming Conventions
+- Use lowercase letters, numbers, and one separator: hyphens (`-`) for web/prose/Markdown/PDFs and underscores (`_`) for Python modules, CSVs, and code scripts. Never use spaces, mixed case, or symbols (`&`, `#`, `/`, `%`).
+- Prefix time-based drafts and social assets with ISO dates (`YYYY-MM-DD-...`) so alphabetical sorting matches chronology.
+- Zero-pad numbered assets (`01`, `02`, `10`, `11`) and never use vague suffixes (`_final`, `_new`); use explicit versions (`_v1`/`-v1`, `_v2`/`-v2`) or Git commits.
+
+| Asset Type | Convention Pattern | Canonical Example |
+| --- | --- | --- |
+| Python & MCP modules | `snake_case.py` | `ev_hub_split_audit.py` |
+| Simulation CSVs | `<topic>_<scope>.csv` | `q1_gamma_phase_transition.csv` |
+| Figures / charts | `fig<NN>_<slug>.png` | `fig01_voltage_safe_thermal_trap.png` |
+| Blog post / doc drafts | `YYYY-MM-DD-<url-slug>.md` | `2027-01-15-why-splitting-20mw-ev-hub-fails.md` |
+| Social media assets | `YYYY-MM-DD-li-<part>-<slug>.<ext>` | `2027-01-15-li-01-thermal-trap.png` |
+
 ---
 
 ## 4. Branching, Conventional Commits & PR Checklist

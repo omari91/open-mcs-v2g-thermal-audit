@@ -1,0 +1,13 @@
+slp_tier,compromised_pct,attack_step_mw,inertia_h_s,defense_mode,freq_nadir_hz,max_abs_rocof_hz_s,ufls_49_2hz_triggered,rocof_0_5hzs_breached
+E2+_TimeDomain_DAE_PreHIL_Gate,10.0,200.0,4.0,Unclamped_Cloud_100ms,49.84,0.118,False,False
+E2+_TimeDomain_DAE_PreHIL_Gate,10.0,200.0,4.0,Firmware_6pctMin_Clamp_PfQv,49.99,0.001,False,False
+E2+_TimeDomain_DAE_PreHIL_Gate,10.0,200.0,2.5,Unclamped_Cloud_100ms,49.783,0.184,False,False
+E2+_TimeDomain_DAE_PreHIL_Gate,10.0,200.0,2.5,Firmware_6pctMin_Clamp_PfQv,49.99,0.002,False,False
+E2+_TimeDomain_DAE_PreHIL_Gate,25.0,500.0,4.0,Unclamped_Cloud_100ms,49.034,0.296,True,False
+E2+_TimeDomain_DAE_PreHIL_Gate,25.0,500.0,4.0,Firmware_6pctMin_Clamp_PfQv,49.99,0.001,False,False
+E2+_TimeDomain_DAE_PreHIL_Gate,25.0,500.0,2.5,Unclamped_Cloud_100ms,48.971,0.462,True,False
+E2+_TimeDomain_DAE_PreHIL_Gate,25.0,500.0,2.5,Firmware_6pctMin_Clamp_PfQv,49.99,0.002,False,False
+E2+_TimeDomain_DAE_PreHIL_Gate,50.0,1000.0,4.0,Unclamped_Cloud_100ms,46.77,0.595,True,True
+E2+_TimeDomain_DAE_PreHIL_Gate,50.0,1000.0,4.0,Firmware_6pctMin_Clamp_PfQv,49.99,0.001,False,False
+E2+_TimeDomain_DAE_PreHIL_Gate,50.0,1000.0,2.5,Unclamped_Cloud_100ms,46.551,0.931,True,True
+E2+_TimeDomain_DAE_PreHIL_Gate,50.0,1000.0,2.5,Firmware_6pctMin_Clamp_PfQv,49.99,0.002,False,False

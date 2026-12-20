@@ -1,0 +1,49 @@
+regime,q_mode,group_label,target_buses,anchor_s_sc_mva,mean_gamma,max_pair_gamma,min_eff_scr,converged,v_min_pu,v_max_pu,max_line_loading_pct,max_trafo_n1_proxy_pct,mu_V,mu_I_n1,mu_SCR,status
+OffPeak_WithRES,Lag090,G01_Pure_Decoupled,"369,666,4355,963,1854",52.51,0.0069,0.0139,13.126,True,0.95527,1.07908,85.2,45.82,0.791,0.852,0.152,Compliant
+OffPeak_WithRES,Lag090,G02_1Low18_3Dec,"369,342,4355,963,1854",52.51,0.0195,0.1508,8.533,True,0.94122,1.07032,85.18,45.81,0.703,0.852,0.234,Compliant
+OffPeak_WithRES,Lag090,G03_1Mid33_3Dec,"369,332,4355,963,1854",52.51,0.0356,0.3017,12.031,True,0.95553,1.07106,85.18,45.81,0.711,0.852,0.166,Compliant
+OffPeak_WithRES,Lag090,G05_2Low_2Dec,"369,342,303,963,1854",52.51,0.0631,0.2494,8.201,True,0.93131,1.06596,85.15,51.77,0.687,0.851,0.244,Compliant
+OffPeak_WithRES,Lag090,G04_1Clu_3Dec,"369,372,4355,963,1854",52.51,0.0922,0.8772,5.707,True,0.84113,1.06821,183.18,45.81,1.589,1.832,0.35,Thermal Breach
+OffPeak_WithRES,Lag090,G06_3Low_1Dec,"369,342,391,303,1854",52.51,0.1102,0.2494,8.085,True,0.89866,1.05487,89.61,72.09,1.013,0.896,0.247,Voltage Breach
+OffPeak_WithRES,Lag090,G08_2Clu_2Dec,"369,372,371,963,1854",52.51,0.2776,0.9511,3.777,True,0.58618,1.06592,378.08,83.77,4.138,3.781,0.53,Voltage Breach
+OffPeak_WithRES,Lag090,G07_4Low,"369,342,391,390,341",52.51,0.3086,0.992,4.316,True,0.63834,1.02738,244.04,122.37,3.617,2.44,0.463,Voltage Breach
+OffPeak_WithRES,Lag090,G10_3Clu_1Dec,"369,372,371,370,1854",52.51,0.561,0.9696,2.865,False,nan,nan,nan,nan,inf,nan,0.698,Voltage Collapse
+OffPeak_WithRES,Lag090,G09_4Mid35,"369,332,321,297,298",52.51,0.5796,1.0,8.445,True,0.94548,1.04556,86.1,84.79,0.545,0.861,0.237,Compliant
+OffPeak_WithRES,Lag090,G11_2Clu_2Mid,"369,372,371,297,298",52.51,0.6158,1.0,3.414,False,nan,nan,nan,nan,inf,nan,0.586,Voltage Collapse
+OffPeak_WithRES,Lag090,G12_Pure_Clustered,"369,372,371,370,368",52.51,0.9289,0.9854,2.364,False,nan,nan,nan,nan,inf,nan,0.846,Voltage Collapse
+OffPeak_WithRES,GFM_Lead095,G01_Pure_Decoupled,"369,666,4355,963,1854",52.51,0.0069,0.0139,13.126,True,0.99125,1.09054,76.26,42.07,0.905,0.763,0.152,Compliant
+OffPeak_WithRES,GFM_Lead095,G02_1Low18_3Dec,"369,342,4355,963,1854",52.51,0.0195,0.1508,8.533,True,0.99115,1.09233,76.27,42.07,0.923,0.763,0.234,Compliant
+OffPeak_WithRES,GFM_Lead095,G03_1Mid33_3Dec,"369,332,4355,963,1854",52.51,0.0356,0.3017,12.031,True,0.99116,1.09286,76.27,42.07,0.929,0.763,0.166,Compliant
+OffPeak_WithRES,GFM_Lead095,G05_2Low_2Dec,"369,342,303,963,1854",52.51,0.0631,0.2494,8.201,True,0.99111,1.09152,76.27,38.89,0.915,0.763,0.244,Compliant
+OffPeak_WithRES,GFM_Lead095,G04_1Clu_3Dec,"369,372,4355,963,1854",52.51,0.0922,0.8772,5.707,True,0.93218,1.09093,155.85,42.07,0.909,1.558,0.35,Thermal Breach
+OffPeak_WithRES,GFM_Lead095,G06_3Low_1Dec,"369,342,391,303,1854",52.51,0.1102,0.2494,8.085,True,0.9866,1.09282,76.27,55.82,0.928,0.763,0.247,Compliant
+OffPeak_WithRES,GFM_Lead095,G08_2Clu_2Dec,"369,372,371,963,1854",52.51,0.2776,0.9511,3.777,True,0.82424,1.08835,259.71,50.83,1.758,2.597,0.53,Thermal Breach
+OffPeak_WithRES,GFM_Lead095,G07_4Low,"369,342,391,390,341",52.51,0.3086,0.992,4.316,True,0.86411,1.09133,168.32,83.06,1.359,1.683,0.463,Thermal Breach
+OffPeak_WithRES,GFM_Lead095,G10_3Clu_1Dec,"369,372,371,370,1854",52.51,0.561,0.9696,2.865,False,nan,nan,nan,nan,inf,nan,0.698,Voltage Collapse
+OffPeak_WithRES,GFM_Lead095,G09_4Mid35,"369,332,321,297,298",52.51,0.5796,1.0,8.445,True,1.02791,1.09932,73.59,68.49,0.993,0.736,0.237,Compliant
+OffPeak_WithRES,GFM_Lead095,G11_2Clu_2Mid,"369,372,371,297,298",52.51,0.6158,1.0,3.414,True,0.83031,1.09242,257.89,80.79,1.697,2.579,0.586,Thermal Breach
+OffPeak_WithRES,GFM_Lead095,G12_Pure_Clustered,"369,372,371,370,368",52.51,0.9289,0.9854,2.364,False,nan,nan,nan,nan,inf,nan,0.846,Voltage Collapse
+Dunkelflaute_Peak,Lag090,G01_Pure_Decoupled,"369,666,4355,963,1854",52.51,0.0069,0.0139,13.126,True,0.80779,1.01186,121.39,108.67,1.922,1.214,0.152,Voltage Breach
+Dunkelflaute_Peak,Lag090,G02_1Low18_3Dec,"369,342,4355,963,1854",52.51,0.0195,0.1508,8.533,True,0.8197,1.01204,119.62,110.19,1.803,1.196,0.234,Voltage Breach
+Dunkelflaute_Peak,Lag090,G03_1Mid33_3Dec,"369,332,4355,963,1854",52.51,0.0356,0.3017,12.031,True,0.81975,1.01205,119.62,108.55,1.803,1.196,0.166,Voltage Breach
+Dunkelflaute_Peak,Lag090,G05_2Low_2Dec,"369,342,303,963,1854",52.51,0.0631,0.2494,8.201,True,0.82039,1.01221,119.52,130.74,1.796,1.307,0.244,Voltage Breach
+Dunkelflaute_Peak,Lag090,G04_1Clu_3Dec,"369,372,4355,963,1854",52.51,0.0922,0.8772,5.707,True,0.73046,1.01202,231.13,117.53,2.695,2.311,0.35,Voltage Breach
+Dunkelflaute_Peak,Lag090,G06_3Low_1Dec,"369,342,391,303,1854",52.51,0.1102,0.2494,8.085,True,0.77996,0.97359,129.84,156.97,2.2,1.57,0.247,Voltage Breach
+Dunkelflaute_Peak,Lag090,G08_2Clu_2Dec,"369,372,371,963,1854",52.51,0.2776,0.9511,3.777,False,nan,nan,nan,nan,inf,nan,0.53,Voltage Collapse
+Dunkelflaute_Peak,Lag090,G07_4Low,"369,342,391,390,341",52.51,0.3086,0.992,4.316,False,nan,nan,nan,nan,inf,nan,0.463,Voltage Collapse
+Dunkelflaute_Peak,Lag090,G10_3Clu_1Dec,"369,372,371,370,1854",52.51,0.561,0.9696,2.865,False,nan,nan,nan,nan,inf,nan,0.698,Voltage Collapse
+Dunkelflaute_Peak,Lag090,G09_4Mid35,"369,332,321,297,298",52.51,0.5796,1.0,8.445,True,0.85633,0.96858,114.48,166.5,1.437,1.665,0.237,Thermal Breach
+Dunkelflaute_Peak,Lag090,G11_2Clu_2Mid,"369,372,371,297,298",52.51,0.6158,1.0,3.414,False,nan,nan,nan,nan,inf,nan,0.586,Voltage Collapse
+Dunkelflaute_Peak,Lag090,G12_Pure_Clustered,"369,372,371,370,368",52.51,0.9289,0.9854,2.364,False,nan,nan,nan,nan,inf,nan,0.846,Voltage Collapse
+Dunkelflaute_Peak,GFM_Lead095,G01_Pure_Decoupled,"369,666,4355,963,1854",52.51,0.0069,0.0139,13.126,True,0.85258,1.02293,106.69,104.04,1.474,1.067,0.152,Voltage Breach
+Dunkelflaute_Peak,GFM_Lead095,G02_1Low18_3Dec,"369,342,4355,963,1854",52.51,0.0195,0.1508,8.533,True,0.86274,1.02318,105.44,104.01,1.373,1.054,0.234,Voltage Breach
+Dunkelflaute_Peak,GFM_Lead095,G03_1Mid33_3Dec,"369,332,4355,963,1854",52.51,0.0356,0.3017,12.031,True,0.86277,1.02435,105.44,104.01,1.372,1.054,0.166,Voltage Breach
+Dunkelflaute_Peak,GFM_Lead095,G05_2Low_2Dec,"369,342,303,963,1854",52.51,0.0631,0.2494,8.201,True,0.8629,1.02424,105.42,115.59,1.371,1.156,0.244,Voltage Breach
+Dunkelflaute_Peak,GFM_Lead095,G04_1Clu_3Dec,"369,372,4355,963,1854",52.51,0.0922,0.8772,5.707,True,0.84141,1.02295,189.61,104.02,1.586,1.896,0.35,Thermal Breach
+Dunkelflaute_Peak,GFM_Lead095,G06_3Low_1Dec,"369,342,391,303,1854",52.51,0.1102,0.2494,8.085,True,0.86279,1.0237,107.72,134.36,1.372,1.344,0.247,Voltage Breach
+Dunkelflaute_Peak,GFM_Lead095,G08_2Clu_2Dec,"369,372,371,963,1854",52.51,0.2776,0.9511,3.777,True,0.68712,1.02291,329.1,137.56,3.129,3.291,0.53,Thermal Breach
+Dunkelflaute_Peak,GFM_Lead095,G07_4Low,"369,342,391,390,341",52.51,0.3086,0.992,4.316,True,0.70847,1.01096,227.88,175.36,2.915,2.279,0.463,Voltage Breach
+Dunkelflaute_Peak,GFM_Lead095,G10_3Clu_1Dec,"369,372,371,370,1854",52.51,0.561,0.9696,2.865,False,nan,nan,nan,nan,inf,nan,0.698,Voltage Collapse
+Dunkelflaute_Peak,GFM_Lead095,G09_4Mid35,"369,332,321,297,298",52.51,0.5796,1.0,8.445,True,0.9498,1.0285,95.9,143.78,0.502,1.438,0.237,Thermal Breach
+Dunkelflaute_Peak,GFM_Lead095,G11_2Clu_2Mid,"369,372,371,297,298",52.51,0.6158,1.0,3.414,True,0.6918,1.01499,327.01,167.62,3.082,3.27,0.586,Thermal Breach
+Dunkelflaute_Peak,GFM_Lead095,G12_Pure_Clustered,"369,372,371,370,368",52.51,0.9289,0.9854,2.364,False,nan,nan,nan,nan,inf,nan,0.846,Voltage Collapse

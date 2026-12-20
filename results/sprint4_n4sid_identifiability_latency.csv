@@ -1,0 +1,12 @@
+audit_part,mode_or_latency,r_th_err_pct,x_th_err_pct,rx_ratio_err_pct,prbs_v_ripple_pu,delta_k_pcc_peak,delta_theta_h_c
+SimBench_MV_Rural_Bus8,Q21_OpenLoop_NoDroop,2.32,5.25,7.19,0.0,,
+SimBench_MV_Rural_Bus8,Q21_ClosedLoop_DroopQV_NoProbe,100.0,963.37,100.0,0.0,,
+SimBench_MV_Rural_Bus8,Q21_ClosedLoop_DroopQV_PRBS2pct_IV_N4SID,2.08,0.65,2.72,0.0048,,
+SimBench_HVMV_Bus369,Q21_OpenLoop_NoDroop,1.29,2.25,3.62,0.0,,
+SimBench_HVMV_Bus369,Q21_ClosedLoop_DroopQV_NoProbe,100.0,900.11,100.0,0.0,,
+SimBench_HVMV_Bus369,Q21_ClosedLoop_DroopQV_PRBS2pct_IV_N4SID,1.95,4.93,2.84,0.0055,,
+Q22_OCPP21_Latency_BTM_Step,Q22_Local_Hardware_Loop_20ms,,,,,0.0,0.0
+Q22_OCPP21_Latency_BTM_Step,Q22_OCPP21_Fast_500ms,,,,,0.015,0.003
+Q22_OCPP21_Latency_BTM_Step,Q22_OCPP21_Cloud_2s,,,,,0.0612,0.014
+Q22_OCPP21_Latency_BTM_Step,Q22_OCPP21_Lag_5s,,,,,0.15,0.034
+Q22_OCPP21_Latency_BTM_Step,Q22_Cloud_Dropout_60s,,,,,0.18,0.438

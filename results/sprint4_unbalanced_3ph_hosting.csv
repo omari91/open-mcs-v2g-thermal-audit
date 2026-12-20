@@ -1,0 +1,13 @@
+unbal_pct,layer_case,max_mw_joint_3ph,erosion_pct_vs_balanced,v_min_ph_a_pu_at_cap,max_vuf_pct_at_cap,max_line_3ph_pct_at_cap,max_trafo_3ph_pct_at_cap
+0.0,Layer1_G2V_Only_Lag090,6.5,0.0,0.96023,0.0,98.22,27.63
+0.0,Layer2_G2V_Plus_GFM_Q_Lead095,7.0,0.0,1.01011,0.0,96.29,32.22
+0.0,Layer2_G2V_Plus_25pct_V2G_Shave_Lead095,9.5,0.0,1.0096,0.0,98.04,32.73
+10.0,Layer1_G2V_Only_Lag090,5.5,15.38,0.94809,0.348,97.22,58.43
+10.0,Layer2_G2V_Plus_GFM_Q_Lead095,6.0,14.29,0.99097,0.332,94.8,57.13
+10.0,Layer2_G2V_Plus_25pct_V2G_Shave_Lead095,8.0,15.79,0.99097,0.332,94.8,57.13
+20.0,Layer1_G2V_Only_Lag090,5.5,15.38,0.94517,0.697,98.74,61.84
+20.0,Layer2_G2V_Plus_GFM_Q_Lead095,6.0,14.29,0.98816,0.664,96.07,60.22
+20.0,Layer2_G2V_Plus_25pct_V2G_Shave_Lead095,8.0,15.79,0.98816,0.664,96.07,60.22
+30.0,Layer1_G2V_Only_Lag090,5.0,23.08,0.94879,1.041,91.91,62.71
+30.0,Layer2_G2V_Plus_GFM_Q_Lead095,6.0,14.29,0.98531,0.999,97.34,63.34
+30.0,Layer2_G2V_Plus_25pct_V2G_Shave_Lead095,8.0,15.79,0.98531,0.999,97.34,63.34

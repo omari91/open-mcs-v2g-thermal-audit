@@ -1,0 +1,13 @@
+regime,event_basis,correlation_rho,c_delivered_mw,sigma_base_mw,sigma_meter_mw,cov_base_meter_mw2,sigma_delta_p_mw,c_qualified_lower_mw,mv_confidence_haircut_pct
+N1_Firm_25MVA,Mean_Active_Event,0.0,0.025,0.0015,0.0004,0.0,0.0015,0.022,10.17
+N1_Firm_25MVA,Mean_Active_Event,0.5,0.025,0.0015,0.0004,0.0,0.0013,0.023,8.9
+N1_Firm_25MVA,Mean_Active_Event,-0.5,0.025,0.0015,0.0004,-0.0,0.0017,0.022,11.31
+N1_Firm_25MVA,Peak_Stress_Event,0.0,0.025,0.0015,0.0004,0.0,0.0015,0.022,10.17
+N1_Firm_25MVA,Peak_Stress_Event,0.5,0.025,0.0015,0.0004,0.0,0.0013,0.023,8.9
+N1_Firm_25MVA,Peak_Stress_Event,-0.5,0.025,0.0015,0.0004,-0.0,0.0017,0.022,11.31
+N1_Congested_25MVA,Mean_Active_Event,0.0,1.518,0.0911,0.0228,0.0,0.0939,1.364,10.17
+N1_Congested_25MVA,Mean_Active_Event,0.5,1.518,0.0911,0.0228,0.001037,0.0821,1.383,8.9
+N1_Congested_25MVA,Mean_Active_Event,-0.5,1.518,0.0911,0.0228,-0.001037,0.1043,1.346,11.31
+N1_Congested_25MVA,Peak_Stress_Event,0.0,6.754,0.4052,0.1013,0.0,0.4177,6.067,10.17
+N1_Congested_25MVA,Peak_Stress_Event,0.5,6.754,0.4052,0.1013,0.020526,0.3653,6.153,8.9
+N1_Congested_25MVA,Peak_Stress_Event,-0.5,6.754,0.4052,0.1013,-0.020526,0.4642,5.99,11.31

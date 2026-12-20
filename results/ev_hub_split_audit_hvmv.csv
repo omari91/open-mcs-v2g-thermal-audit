@@ -1,0 +1,11 @@
+regime,case,converged,n_sites,p_each_mw,pf,leading,anchor_bus,target_buses,anchor_s_sc_mva,anchor_rx_ratio,mean_gamma,min_eff_scr,converter_to_ssc_ratio,emt_gate_triggered,v_min_pu,v_max_pu,max_line_loading_pct,max_trafo_loading_pct,max_trafo_n1_proxy_pct,mu_V,mu_I_n1,mu_SCR,binding_constraint
+OffPeak_WithRES,1_Single_20MW_Lag090,False,1,20.0,0.9,False,369,369,52.51,1.531,1.0,2.626,0.0,False,,,,,,inf,,0.762,Voltage Collapse (Non-Convergent)
+OffPeak_WithRES,2_Clustered_5x4MW_Lag090,False,5,4.0,0.9,False,369,"369,372,371,370,368",52.51,1.531,0.9289,2.364,0.0,False,,,,,,inf,,0.846,Voltage Collapse (Non-Convergent)
+OffPeak_WithRES,3_Decoupled_5x4MW_Lag090,True,5,4.0,0.9,False,369,"369,666,4355,963,1854",52.51,1.531,0.0069,13.126,0.0,False,0.95527,1.07908,85.2,22.91,45.82,0.791,0.852,0.152,Compliant
+OffPeak_WithRES,4a_Clustered_5x4MW_GFM095,False,5,4.0,0.95,True,369,"369,372,371,370,368",52.51,1.531,0.9289,2.364,0.104,False,,,,,,inf,,0.846,Voltage Collapse (Non-Convergent)
+OffPeak_WithRES,4b_Decoupled_5x4MW_GFM095,True,5,4.0,0.95,True,369,"369,666,4355,963,1854",52.51,1.531,0.0069,13.126,0.08,False,0.99125,1.09054,76.26,21.03,42.07,0.905,0.763,0.152,Compliant
+Dunkelflaute_Peak,1_Single_20MW_Lag090,False,1,20.0,0.9,False,369,369,52.51,1.531,1.0,2.626,0.0,False,,,,,,inf,,0.762,Voltage Collapse (Non-Convergent)
+Dunkelflaute_Peak,2_Clustered_5x4MW_Lag090,False,5,4.0,0.9,False,369,"369,372,371,370,368",52.51,1.531,0.9289,2.364,0.0,False,,,,,,inf,,0.846,Voltage Collapse (Non-Convergent)
+Dunkelflaute_Peak,3_Decoupled_5x4MW_Lag090,True,5,4.0,0.9,False,369,"369,666,4355,963,1854",52.51,1.531,0.0069,13.126,0.0,False,0.80779,1.01186,121.39,54.33,108.67,1.922,1.214,0.152,Voltage
+Dunkelflaute_Peak,4a_Clustered_5x4MW_GFM095,False,5,4.0,0.95,True,369,"369,372,371,370,368",52.51,1.531,0.9289,2.364,0.104,False,,,,,,inf,,0.846,Voltage Collapse (Non-Convergent)
+Dunkelflaute_Peak,4b_Decoupled_5x4MW_GFM095,True,5,4.0,0.95,True,369,"369,666,4355,963,1854",52.51,1.531,0.0069,13.126,0.08,False,0.85258,1.02293,106.69,52.02,104.04,1.474,1.067,0.152,Voltage

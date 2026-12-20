@@ -1,0 +1,9 @@
+regime,case,converged,mean_gamma,min_eff_scr,v_min_pu,v_max_pu,v_hub_min_pu,v_hub_max_pu,total_q_mvar,max_line_loading_pct,max_trafo_n1_proxy_pct,mu_V_low,mu_V_high,mu_V,mu_I_n1,mu_SCR,binding_constraint
+OffPeak_WithRES,0_Baseline_NoHub,True,0.0069,,1.02646,1.08806,1.04312,1.06912,0.0,36.56,34.0,0.0,0.881,0.881,0.366,0.0,Compliant
+OffPeak_WithRES,3_Decoupled_Lag090,True,0.0069,13.126,0.95527,1.07908,0.95527,0.98275,9.686,85.2,45.82,0.447,0.791,0.791,0.852,0.152,Compliant
+OffPeak_WithRES,4b_Decoupled_FixedGFM095,True,0.0069,13.126,0.99125,1.09054,0.99125,1.01844,-6.574,76.26,42.07,0.088,0.905,0.905,0.763,0.152,Compliant
+OffPeak_WithRES,4c_Decoupled_VoltageBounded_QV,True,0.0069,13.126,0.98252,1.0861,0.98252,1.00474,-1.176,74.54,43.02,0.175,0.861,0.861,0.745,0.152,Compliant
+Dunkelflaute_Peak,0_Baseline_NoHub,True,0.0069,,0.8847,1.02194,0.91834,1.00211,0.0,80.96,93.75,1.153,0.219,1.153,0.937,0.0,Voltage
+Dunkelflaute_Peak,3_Decoupled_Lag090,True,0.0069,13.126,0.80779,1.01186,0.80882,0.90671,9.686,121.39,108.67,1.922,0.119,1.922,1.214,0.152,Voltage
+Dunkelflaute_Peak,4b_Decoupled_FixedGFM095,True,0.0069,13.126,0.85258,1.02293,0.85354,0.94453,-6.574,106.69,104.04,1.474,0.229,1.474,1.067,0.152,Voltage
+Dunkelflaute_Peak,4c_Decoupled_VoltageBounded_QV,True,0.0069,13.126,0.85251,1.02291,0.85347,0.94448,-6.548,106.68,104.04,1.475,0.229,1.475,1.067,0.152,Voltage
