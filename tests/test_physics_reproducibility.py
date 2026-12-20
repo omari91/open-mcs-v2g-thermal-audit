@@ -100,6 +100,8 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
             "pipeline/unbalanced_mobility_sysid.py",
             "pipeline/dae_dynamics_cyber_screen.py",
             "pipeline/telemetry_export.py",
+            "pipeline/protocol_blind_stiffness.py",
+            "pipeline/vpp_herd_shock_fusion.py",
             "scripts/.gitkeep",
             "results/.gitkeep",
             "tests/__init__.py",
@@ -915,7 +917,7 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
         fig_dir = REPO_ROOT / "results" / "figures"
         png_files = sorted(p.name for p in fig_dir.glob("*.png"))
         if png_files:
-            self.assertEqual(len(png_files), 11, f"Expected 11 figures, got {png_files}")
+            self.assertEqual(len(png_files), 13, f"Expected 13 figures, got {png_files}")
             for idx, name in enumerate(png_files, start=1):
                 self.assertRegex(name, r"^fig\d{2}_[a-z0-9_]+\.png$")
                 self.assertTrue(name.startswith(f"fig{idx:02d}_"), f"Out-of-order figure: {name}")
@@ -982,6 +984,206 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
             self.assertTrue(fp.is_file(), f"Missing {fp}")
             self.assertGreater(fp.stat().st_size, 25_000, f"Figure too small: {fp}")
             self.assertTrue(fp.read_bytes().startswith(png_sig), f"Not a valid PNG: {fp}")
+
+    def test_protocol_telemetry_dropouts_skew_and_schema(self) -> None:
+        """Verify ISO 15118-20 / OCPP 2.1 telemetry skew, dropout CRN monotonicity, and schema."""
+        import numpy as np
+        from pipeline.protocol_blind_stiffness import PROTOCOL_PROFILES, emulate_protocol_telemetry
+        from pipeline.telemetry_export import TELEMETRY_COLUMNS, validate_telemetry_header
+
+        t = np.arange(120, dtype=float)
+        p_true = 4.0 * np.sin(2.0 * np.pi * t / 30.0)
+        q_true = -0.5 * p_true
+        v_true = 1.0 - 0.01 * p_true - 0.02 * q_true
+
+        tel = emulate_protocol_telemetry(
+            p_true,
+            q_true,
+            v_true,
+            PROTOCOL_PROFILES["V2G_Split"],
+            hub_rated_mw=6.0,
+            bus_id=8,
+            seed=7,
+        )
+        self.assertEqual(len(tel["records"]), 120)
+        self.assertTrue(validate_telemetry_header(tuple(tel["records"][0].keys())))
+        self.assertEqual(tuple(tel["records"][0].keys()), TELEMETRY_COLUMNS)
+        self.assertTrue(bool(tel["valid_mask"][0]))
+        self.assertTrue(np.allclose(tel["q_meas"], 0.0))
+
+    def test_blind_iv_n4sid_kalman_bounds_and_rx_recovery(self) -> None:
+        """Verify blind IV-N4SID recovers R/X under Q(V) feedback and 500 ms clock skew."""
+        import numpy as np
+        from pipeline.protocol_blind_stiffness import (
+            PAPER4_COV_FROB_BOUND,
+            PROTOCOL_PROFILES,
+            ProtocolProfile,
+            emulate_protocol_telemetry,
+            estimate_blind_stiffness_iv_n4sid,
+            run_intermittent_kalman_tracker,
+        )
+
+        rng = np.random.default_rng(11)
+        n = 180
+        r_true, x_true, kq = 0.012, 0.022, 18.0
+        prbs_p = 0.15 * rng.choice([-1.0, 1.0], size=n)
+        prbs_q = 0.15 * rng.choice([-1.0, 1.0], size=n)
+        p_ev = 2.0 * np.sin(2.0 * np.pi * np.arange(n) / 36.0) + prbs_p
+        dv = -(r_true * p_ev + x_true * prbs_q) / (1.0 + x_true * kq)
+        q_ev = kq * dv + prbs_q
+        v_true = 1.0 + dv
+
+        tel_ac = emulate_protocol_telemetry(
+            p_ev, q_ev, v_true, PROTOCOL_PROFILES["AC_BPT_DER"], hub_rated_mw=6.0, seed=55
+        )
+        est_ac = estimate_blind_stiffness_iv_n4sid(
+            tel_ac["p_meas"],
+            tel_ac["q_meas"],
+            tel_ac["v_meas"],
+            tel_ac["valid_mask"],
+            prbs_p,
+            prbs_q,
+            q_observable=True,
+            use_iv=True,
+        )
+        self.assertLess(abs(est_ac["r_th_pu_1mva"] - r_true) / r_true, 0.12)
+        self.assertLess(abs(est_ac["x_th_pu_1mva"] - x_true) / x_true, 0.12)
+
+        kal = run_intermittent_kalman_tracker(
+            v_true,
+            tel_ac["v_meas"],
+            tel_ac["p_meas"],
+            tel_ac["q_meas"],
+            tel_ac["valid_mask"],
+            est_ac["r_th_pu_1mva"],
+            est_ac["x_th_pu_1mva"],
+        )
+        self.assertLessEqual(kal["max_cov_frob"], PAPER4_COV_FROB_BOUND)
+
+        # Verify 500 ms skewed V2G_Split recovers unity-droop R_th without external skew hints
+        v_unity = 1.0 - r_true * p_ev
+        prof_split = ProtocolProfile(
+            mode_name="V2G_Split",
+            cadence_s=1.0,
+            latency_s=0.5,
+            clock_skew_s=0.5,
+            packet_drop_rate=0.10,
+            p_quant_frac=0.002,
+            q_observable=False,
+            supports_prbs_probe=True,
+            btm_unmetered_std_frac=0.01,
+            controllability_frac=0.57,
+        )
+        tel_sp = emulate_protocol_telemetry(p_ev, np.zeros(n), v_unity, prof_split, hub_rated_mw=6.0, seed=99)
+        est_sp = estimate_blind_stiffness_iv_n4sid(
+            tel_sp["p_meas"],
+            tel_sp["q_meas"],
+            tel_sp["v_meas"],
+            tel_sp["valid_mask"],
+            prbs_p,
+            np.zeros(n),
+            q_observable=False,
+            use_iv=True,
+        )
+        self.assertTrue(math.isnan(est_sp["x_th_pu_1mva"]))
+        self.assertLess(abs(est_sp["r_th_pu_1mva"] - r_true) / r_true, 0.12)
+
+    def test_vpp_herd_shock_fusion_and_e3_manifest_helpers(self) -> None:
+        """Verify blind edge headroom throttling and E3 HIL handoff manifest builder."""
+        from pipeline.vpp_herd_shock_fusion import compute_blind_edge_headroom_mw, export_e3_hil_handoff_manifest
+
+        p_imp, p_exp = compute_blind_edge_headroom_mw(
+            0.96, 0.008, 0.012, p_nom_mw=20.0, v_min_limit_pu=0.94, v_max_limit_pu=1.07
+        )
+        self.assertAlmostEqual(p_imp, 2.5, places=3)
+        self.assertGreater(p_exp, p_imp)
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+            manifest = export_e3_hil_handoff_manifest(results_dir=tmp_path)
+            self.assertEqual(manifest["slp_target_tier"], "E3_HIL_PHIL_OPAL_RT")
+            self.assertEqual(manifest["n_escalated_cases"], 0)
+            self.assertIn("NERC_Level3_Alert", manifest["acceptance_criteria"]["standards_scope"])
+
+    @unittest.skipUnless(
+        (REPO_ROOT / "results" / "protocol_zenodo_waveform_calibration.csv").is_file()
+        and (REPO_ROOT / "results" / "protocol_blind_stiffness_audit.csv").is_file()
+        and (REPO_ROOT / "results" / "figures" / "fig12_protocol_blind_stiffness.png").is_file(),
+        "Anchor Bet 2 protocol CSVs or Fig. 12 not yet generated locally.",
+    )
+    def test_local_protocol_blind_stiffness_outputs_valid(self) -> None:
+        """Verify Anchor Bet 2 CSVs, dropout monotonicity, cleanroom anonymization, and Fig. 12."""
+        import re
+        import pandas as pd
+
+        cal_df = pd.read_csv(REPO_ROOT / "results" / "protocol_zenodo_waveform_calibration.csv")
+        aud_df = pd.read_csv(REPO_ROOT / "results" / "protocol_blind_stiffness_audit.csv")
+        self.assertEqual(len(cal_df), 6)
+        self.assertEqual(len(aud_df), 20)
+        for tid in cal_df["trace_id"]:
+            self.assertRegex(str(tid), r"^EV_Lab_(DC_Bidir|AC_Unidir)_\d{2}$")
+
+        # Strict cleanroom OEM/brand filter across new modules and CSV outputs
+        brand_re = re.compile(
+            r"fiat|honda|hyundai|ioniq|mitsubishi|nissan|opel|corsa|tesla|vw_id|wirelane|evtec|kocos",
+            re.IGNORECASE,
+        )
+        for check_path in (
+            REPO_ROOT / "pipeline" / "protocol_blind_stiffness.py",
+            REPO_ROOT / "pipeline" / "vpp_herd_shock_fusion.py",
+            REPO_ROOT / "results" / "protocol_zenodo_waveform_calibration.csv",
+            REPO_ROOT / "results" / "protocol_blind_stiffness_audit.csv",
+        ):
+            self.assertIsNone(
+                brand_re.search(check_path.read_text(encoding="utf-8")),
+                f"OEM/brand token leaked in {check_path}",
+            )
+
+        dr = aud_df[
+            (aud_df["grid_tier"] == "SimBench_MV_Rural_20kV")
+            & (aud_df["protocol_mode"] == "AC_BPT_DER")
+            & (aud_df["estimator"] == "IV_N4SID_Kalman")
+        ].sort_values("drop_rate_pct")
+        self.assertEqual(dr["drop_rate_pct"].tolist(), [0.0, 15.0, 30.0])
+        self.assertTrue(bool((dr["kalman_max_cov_frob"] <= 0.00785).all()))
+        rmses = dr["v_est_rmse_pu"].tolist()
+        self.assertLessEqual(rmses[0], rmses[1])
+        self.assertLessEqual(rmses[1], rmses[2])
+
+        fp = REPO_ROOT / "results" / "figures" / "fig12_protocol_blind_stiffness.png"
+        self.assertTrue(fp.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+        self.assertGreater(fp.stat().st_size, 25_000)
+
+    @unittest.skipUnless(
+        (REPO_ROOT / "results" / "vpp_herd_shock_fusion_audit.csv").is_file()
+        and (REPO_ROOT / "results" / "vpp_geospatial_vs_impedance_siting.csv").is_file()
+        and (REPO_ROOT / "results" / "e3_hil_handoff_manifest.json").is_file()
+        and (REPO_ROOT / "results" / "figures" / "fig13_vpp_herd_shock_fusion.png").is_file(),
+        "VPP fusion CSVs, E3 manifest, or Fig. 13 not yet generated locally.",
+    )
+    def test_local_vpp_herd_shock_fusion_outputs_valid(self) -> None:
+        """Verify Years 2-4 fusion CSVs, retention, MaDIoT/AEMO relief, E3 manifest, and Fig. 13."""
+        import pandas as pd
+
+        f_df = pd.read_csv(REPO_ROOT / "results" / "vpp_herd_shock_fusion_audit.csv")
+        g_df = pd.read_csv(REPO_ROOT / "results" / "vpp_geospatial_vs_impedance_siting.csv")
+        e3 = json.loads((REPO_ROOT / "results" / "e3_hil_handoff_manifest.json").read_text(encoding="utf-8"))
+
+        self.assertEqual(len(f_df), 12)
+        self.assertEqual(len(g_df), 12)
+        self.assertGreater(int(e3["n_escalated_cases"]), 0)
+        self.assertEqual(e3["slp_target_tier"], "E3_HIL_PHIL_OPAL_RT")
+
+        for g_name in ("DE_SimBench_20kV_HVMV", "AU_egrimod_NEM_132kV"):
+            sub = f_df[(f_df["grid"] == g_name) & (f_df["event_type"] == "Price_Reversal_Herd")]
+            blind_row = sub[sub["policy"] == "4_Blind_Edge_Fusion_Dispatch"].iloc[0]
+            self.assertEqual(float(blind_row["ac_convergence_rate_pct"]), 100.0)
+            self.assertGreater(float(blind_row["blind_vs_oracle_retention_pct"]), 85.0)
+            self.assertLess(float(blind_row["max_branch_loading_pct"]), 100.0)
+
+        fp = REPO_ROOT / "results" / "figures" / "fig13_vpp_herd_shock_fusion.png"
+        self.assertTrue(fp.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+        self.assertGreater(fp.stat().st_size, 25_000)
 
 
 if __name__ == "__main__":

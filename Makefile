@@ -11,7 +11,7 @@ else
 PYTHON := python3
 endif
 
-.PHONY: setup test data-status hosting thermal replication sensitivity economics sysid dynamics plots mcp all clean
+.PHONY: setup test data-status hosting thermal replication sensitivity economics sysid dynamics blind-stiffness vpp-fusion plots mcp all clean
 
 setup:
 	$(UV) venv --python $(PYTHON_VERSION) .venv && $(UV) pip install --python $(VENV_PYTHON) -e ".[dev]"
@@ -57,6 +57,16 @@ dynamics:
 	@echo "[dynamics] Running pre-HIL DAE LVRT & MaDIoT 3.0 screening (Q4, Q23, Q24)..."
 	PYTHONPATH=. $(PYTHON) -m pipeline.dae_dynamics_cyber_screen
 
+# 8. Anchor Bet 2: Protocol-coupled blind [P, Q, V] stiffness estimator across ISO 15118-20 / OCPP 2.1.
+blind-stiffness:
+	@echo "[blind-stiffness] Running Anchor Bet 2 Zenodo/CIGRE/SimBench blind stiffness audit..."
+	PYTHONPATH=. $(PYTHON) -m pipeline.protocol_blind_stiffness
+
+# 9. Years 2-4 selective fusion: multi-site VPP herd-shock, MaDIoT 3.0, geospatial bridge & E3 HIL manifest.
+vpp-fusion:
+	@echo "[vpp-fusion] Running multi-site VPP herd-shock fusion & E3 HIL manifest..."
+	PYTHONPATH=. $(PYTHON) -m pipeline.vpp_herd_shock_fusion
+
 plots:
 	@echo "[plots] Generating narrative publication charts in results/figures/..."
 	PYTHONPATH=. $(PYTHON) scripts/plot_publication_figures.py
@@ -64,7 +74,7 @@ plots:
 mcp:
 	PYTHONPATH=. $(PYTHON) -m mcp_server.server
 
-all: hosting thermal replication sensitivity economics sysid dynamics plots test
+all: hosting thermal replication sensitivity economics sysid dynamics blind-stiffness vpp-fusion plots test
 
 clean:
 	find . -type d -name "__pycache__" -prune -exec rm -rf {} +

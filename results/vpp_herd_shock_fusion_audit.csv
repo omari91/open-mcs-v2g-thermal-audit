@@ -1,0 +1,13 @@
+grid,event_type,policy,mean_gamma,max_pair_gamma,min_eff_scr,ac_convergence_rate_pct,v_min_pu,v_max_pu,max_branch_loading_pct,peak_trafo_theta_h_c,area_freq_nadir_hz,area_rocof_hz_s,total_vpp_flex_mwh,blind_vs_oracle_retention_pct,emt_hil_gate_required
+DE_SimBench_20kV_HVMV,Price_Reversal_Herd,1_Unscreened_Price_Herd,0.9289,0.9854,2.364,33.3,0.9752,1.281,254.26,140.18,49.84,0.118,120.0,,True
+DE_SimBench_20kV_HVMV,Price_Reversal_Herd,2_RampCap_Only_6pctMin,0.9289,0.9854,2.364,37.5,0.8997,1.281,254.26,139.86,49.99,0.001,109.0,,True
+DE_SimBench_20kV_HVMV,Price_Reversal_Herd,3_Zbus_TiK_Coherent_Dispatch,0.0069,0.0139,13.126,100.0,0.8908,1.0591,98.03,87.51,49.99,0.001,79.67,100.0,False
+DE_SimBench_20kV_HVMV,Price_Reversal_Herd,4_Blind_Edge_Fusion_Dispatch,0.0069,0.0139,13.126,100.0,0.8908,1.0585,97.63,87.11,49.99,0.001,79.35,99.6,False
+DE_SimBench_20kV_HVMV,MaDIoT_3_0_Attack,1_Unscreened_Price_Herd,0.9289,0.9854,2.364,33.3,0.9752,1.281,254.26,137.8,46.551,0.931,120.0,,True
+DE_SimBench_20kV_HVMV,MaDIoT_3_0_Attack,2_RampCap_Only_6pctMin,0.9289,0.9854,2.364,33.3,0.9752,1.281,254.26,137.8,46.551,0.931,120.0,,True
+DE_SimBench_20kV_HVMV,MaDIoT_3_0_Attack,3_Zbus_TiK_Coherent_Dispatch,0.0069,0.0139,13.126,100.0,0.8908,1.0591,98.03,87.51,49.99,0.002,79.67,100.0,False
+DE_SimBench_20kV_HVMV,MaDIoT_3_0_Attack,4_Blind_Edge_Fusion_Dispatch,0.0069,0.0139,13.126,100.0,0.8908,1.0585,97.63,87.11,49.99,0.002,79.35,99.6,False
+AU_egrimod_NEM_132kV,Price_Reversal_Herd,1_Unscreened_Price_Herd,0.8153,0.9885,3.921,100.0,0.6992,1.0649,39.72,60.35,49.034,0.296,1700.0,,True
+AU_egrimod_NEM_132kV,Price_Reversal_Herd,2_RampCap_Only_6pctMin,0.8153,0.9885,3.921,100.0,0.6992,1.0649,39.72,60.35,49.034,0.296,1700.0,,True
+AU_egrimod_NEM_132kV,Price_Reversal_Herd,3_Zbus_TiK_Coherent_Dispatch,0.002,0.006,12.623,100.0,0.9033,1.0304,34.23,57.99,49.99,0.001,1514.36,100.0,False
+AU_egrimod_NEM_132kV,Price_Reversal_Herd,4_Blind_Edge_Fusion_Dispatch,0.002,0.006,12.623,100.0,0.9033,1.0304,34.23,57.99,49.99,0.001,1520.48,100.0,False

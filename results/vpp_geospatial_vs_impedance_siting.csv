@@ -1,0 +1,13 @@
+strategy,regime,q_mode,target_buses,demand_score_mw,mean_gamma,max_pair_gamma,min_eff_scr,converged,v_min_pu,v_max_pu,max_line_loading_pct,max_trafo_n1_proxy_pct
+Geospatial_Demand_Top5,OffPeak_WithRES,Lag090,"4345,4335,52,349,646",4.729,0.1047,0.8028,27.151,True,1.0021,1.0793,65.76,56.16
+Geospatial_Demand_Top5,OffPeak_WithRES,GFM_Lead095,"4345,4335,52,349,646",4.729,0.1047,0.8028,27.151,True,1.0239,1.0909,59.22,50.0
+Geospatial_Demand_Top5,Dunkelflaute_Peak,Lag090,"4345,4335,52,349,646",4.729,0.1047,0.8028,27.151,True,0.8323,1.01,113.16,118.87
+Geospatial_Demand_Top5,Dunkelflaute_Peak,GFM_Lead095,"4345,4335,52,349,646",4.729,0.1047,0.8028,27.151,True,0.86,1.023,102.06,111.4
+Geospatial_HighDensity_Subnet,OffPeak_WithRES,Lag090,"4345,4335,4419,4370,4369",3.81,0.7991,0.9646,20.786,True,0.9971,1.0148,104.78,90.36
+Geospatial_HighDensity_Subnet,OffPeak_WithRES,GFM_Lead095,"4345,4335,4419,4370,4369",3.81,0.7991,0.9646,20.786,True,1.0371,1.0541,92.65,77.5
+Geospatial_HighDensity_Subnet,Dunkelflaute_Peak,Lag090,"4345,4335,4419,4370,4369",3.81,0.7991,0.9646,20.786,True,0.8971,0.9317,136.45,157.92
+Geospatial_HighDensity_Subnet,Dunkelflaute_Peak,GFM_Lead095,"4345,4335,4419,4370,4369",3.81,0.7991,0.9646,20.786,True,0.9434,0.9763,119.45,139.87
+Impedance_Aware_TiK_Equitable,OffPeak_WithRES,Lag090,"4345,52,349,646,943",4.662,0.0178,0.0446,27.165,True,1.0026,1.0795,65.4,45.11
+Impedance_Aware_TiK_Equitable,OffPeak_WithRES,GFM_Lead095,"4345,52,349,646,943",4.662,0.0178,0.0446,27.165,True,1.0239,1.0908,59.34,41.62
+Impedance_Aware_TiK_Equitable,Dunkelflaute_Peak,Lag090,"4345,52,349,646,943",4.662,0.0178,0.0446,27.165,True,0.8333,1.0121,113.03,106.44
+Impedance_Aware_TiK_Equitable,Dunkelflaute_Peak,GFM_Lead095,"4345,52,349,646,943",4.662,0.0178,0.0446,27.165,True,0.8601,1.0232,102.04,102.5
