@@ -61,7 +61,7 @@ Replicating the exact `25 MVA N-1` transformer audit on Australia's `912`-bus `e
 
 ### Peer-Review Defense Highlights (Sprints 1-2 & 30-Question Ledger)
 
-To close potential physics and thermal-model critiques across balanced distribution screening, cooling/life-cap sensitivities, and international normalization, `pipeline/reviewer_defense_sprints12.py` (`make defense`) runs five targeted stress suites and outputs Figs. 07-08 (`results/q*.csv`):
+To close potential physics and thermal-model critiques across balanced distribution screening, cooling/life-cap sensitivities, and international normalization, `pipeline/sensitivity_ablation_audit.py` (`make sensitivity`) runs five targeted stress suites and outputs Figs. 07-08 (`results/q*.csv`):
 
 ![Grid Physics Defense (Q1-Q3)](results/figures/fig07_physics_defense_q1_q3.png)
 
@@ -82,15 +82,15 @@ To close potential physics and thermal-model critiques across balanced distribut
 | :---: | :---: | :---: |
 | ![Sprint 3 Policy Carbon Foresight](results/figures/fig09_policy_carbon_foresight.png) | ![Sprint 4 Unbalanced Mobility N4SID](results/figures/fig10_unbalanced_mobility_n4sid.png) | ![Track D LVRT and MaDIoT](results/figures/fig11_dynamic_lvrt_madiot.png) |
 
-- **Sprint 3 Policy, Carbon Proxy & Capped-Life Economics (`pipeline/sprint3_policy_carbon_foresight.py`, Fig. 9):**
+- **Policy, Carbon Proxy & Capped-Life Economics (`pipeline/policy_carbon_economics.py`, `make economics`, Fig. 9):**
   - *Forecast Foresight Gap (`Q15`, `Q28`):* Replacing real-time full-foresight feedback (`192.64 MWh/yr` curtailed, `0 h > 0.98 K`) with noisy `24 h` causal rolling buffers (`5–15%` noise) raises curtailment `369.5–1,789.8 MWh/yr` (`33–119 h > 0.98 K`), while a static `07:00 D-1 + 90-min` freeze wastes **`15,283.04 MWh/yr`** (`+15,090.40 MWh`, `87 h > 0.98 K`, `104.91 °C`).
   - *Stylized 3-Tier `LMCE` Carbon Proxy (`Q26`):* Using a stylized 3-tier marginal emissions proxy calibrated to residual-load/demand quantiles (not live SMARD/AEMO generator-level emissions), `3_Depot_G2V_Night` is simultaneously the cheapest (`86.66 AUD/MWh` AU) and dirtiest schedule in both regions (`435.5` vs `383.6 gCO2/kWh` DE; `622.1` vs `572.0 gCO2/kWh` AU), whereas carbon-aware `4b_LMCE_Aware_FCA` trims DE emissions to **`401.0 gCO2/kWh`** (`-16.0%` vs Flat) and `0.4216%/yr` LoL.
   - *Capped Life, `CRF` WACC & Parametric Wear (`Q12`, `Q20`):* Enforcing a `40-yr` mechanical cap (`2.5%/yr` floor) and exact `8%` WACC Capital Recovery Factor (`CRF`) compresses avoided transformer credit `USD 246.6k -> USD 185.6k/yr` (`USD 51.67/MWh`), where parametric `45%` hybrid flywheel fade relief (`3,500 EFC`, `1.45x` `wAh` bounds) lifts `USD 235/kWh nonlinear_wah` from `-USD 33.0k/yr` (`0%` cut) to **`+USD 65.4k/yr`** (turning positive already at `22.5%` cut, `+USD 16.2k/yr`).
-- **Sprint 4 Three-Phase Unbalance, Freight Mobility & Control (`pipeline/sprint4_unbalanced_mobility_n4sid.py`, Fig. 10):**
+- **Three-Phase Unbalance, Freight Mobility & Control (`pipeline/unbalanced_mobility_sysid.py`, `make sysid`, Fig. 10):**
   - *3-Phase Erosion (`Q5`):* Full unbalanced `runpp_3ph` on `Bus 8 N-1` drops balanced hosting (`6.5 / 7.0 / 9.5 MW`) by **`14.3%–23.1%`** (`5.0 / 6.0 / 8.0 MW` at `30%` phase-A skew, `VUF <= 1.041%`).
   - *Stochastic `NREL` Freight V2G (`Q19`):* Under `100` MC truck schedules (`40%` SoC commute floor, `0–20%` missed plug-in), `Vehicle_Only_V2G` yields `0.94–1.22 MW` P50 (`0.0%` N-1 compliance, `17.55–19.80 MWh/d` unmet peak-shaving deficit), whereas **`6 MW / 24 MWh BESS + V2G`** yields `6.94–7.22 MW`, cuts simulated unmet peak-shaving deficits **`85.1%–94.9%`** (to `0.89–2.95 MWh/d`), drops `theta_h` `13.5 °C`, and lifts passive N-1 compliance to **`45.0%`**.
   - *`IV-N4SID` & `OCPP 2.1` Latency (`Q21`, `Q22`):* Closed-loop `Q(V)` blows up open-loop `N4SID` (`X_th` error `963.4%`); `±2%` `PRBS` + `IV-N4SID` recovers `X_th` to **`0.65%`** (`2.72%` `R/X` error, `0.0048 pu` ripple). A `60 s` cloud dropout during an `8 s` `+20%` BTM ramp causes `+0.180 K` overshoot (`+0.438 °C`), vs `0.000` for a `20 ms` local CT/PT loop.
-- **Track D Reduced-Order Positive-Sequence DAE Pre-HIL Screening (`pipeline/track_d_dynamic_emt_cyber_audit.py`, `SLP Tier: E2+`, Fig. 11):**
+- **Reduced-Order Positive-Sequence DAE Pre-HIL Screening (`pipeline/dae_dynamics_cyber_screen.py`, `make dynamics`, `SLP Tier: E2+`, Fig. 11):**
   - *LVRT Weak-Grid Transition (`Q4`, `Q23`):* Using a reduced-order positive-sequence DAE pre-HIL screening model (not a full three-phase EMT study) under a `150 ms 0.25 p.u.` sag at `SCR = 2.36`, `GFL_SRF_PLL` trips (`108.80 deg`), while `GFM_VSM_Droop` rides through (`62.59 deg`, `V_min = 0.716 pu`, `1.09 s` recovery, flagging `emt_hil_gate_required = True` below `SCR 3.5`). Note: full 3-phase EMT, `E3` (`OPAL-RT` HIL), and `E4` pilot field trials remain outside software scope.
   - *MaDIoT 3.0 Cyber Blast (`Q24`):* Unclamped `100 ms` `25–50%` attacks on a `2 GW / 10 GW` area trigger ENTSO-E `49.2 Hz` UFLS (`48.97–46.55 Hz`, `0.931 Hz/s` RoCoF); hardware **`6%/min` ramp clamp + `P(f)` droop** holds **`49.990 Hz`** (`<= 0.002 Hz/s`, zero trips).
 
@@ -103,10 +103,10 @@ To close potential physics and thermal-model critiques across balanced distribut
 - **Cross-Sector Thermal & Archetype Comparison (`IEC 60076-7`):** Compare diurnal `MCS`/depot charging duty cycles against flat `24/7` (`1_Flat20MW_DC_Ref`) and pulsed AI training workloads (`5_AI_DC_Pulsed_Hybrid_BESS` with optional `EnEfG §11` heat-pump electrical uplift) on the same `N-1` `25 MVA` zone transformer (`K_recharge <= 0.98`, bubbling limits, Kraft `98 °C` and TUP `110 °C` aging).
 - **Closed-Loop PCC M&V Qualification:** Qualify curtailed capacity at the Point of Common Coupling ([`pipeline/telemetry_export.py`](pipeline/telemetry_export.py)) using `pcc_delta_power_variance(...)` and `conservative_capacity_bound(...)` ($C_{L,k}$) across `GRST R1–R5` stress regimes at `SLP Tier E2`.
 - **FCA Curtailment & Hybrid Storage / Wear Indifference Frontier:** Model MITNETZ-style FCA constraints (`23:00–05:00` night window, `25%` Dunkelflaute floor, `6%/min` ramp limit, `FCR <= 25%` / `aFRR <= 30%`) alongside EV battery wear (`$118–$300/kWh`, linear BDM vs. nonlinear `wAh`, `+9%` optimal-SoC life extension) and `20%` kinetic flywheel + `80%` LFP smoothing.
-- **Layer 1 (G2V) vs. Layer 2 (V2G + `IEC 60076-7`) Validation Benchmark:** Quantify linear `Z_bus` triage clearance rates, linear-vs-AC-NR `Q(V)` drift, and incremental V2G hosting capacity ([`pipeline/ev_hub_split_audit.py`](pipeline/ev_hub_split_audit.py)).
+- **Layer 1 (G2V) vs. Layer 2 (V2G + `IEC 60076-7`) Validation Benchmark:** Quantify linear `Z_bus` triage clearance rates, linear-vs-AC-NR `Q(V)` drift, and incremental V2G hosting capacity ([`pipeline/zbus_hosting_audit.py`](pipeline/zbus_hosting_audit.py)).
 
 ### Downstream Interface Hook — Anchor Bet 2 (Blind `[P, Q, V]` Grid Stiffness Estimation)
-- [`pipeline/telemetry_export.py`](pipeline/telemetry_export.py) enforces `[timestamp, bus_id, p_mw, q_mvar, v_pu, k_trafo]` telemetry formatting for downstream output-only `N4SID-Kalman` estimation across `OCPP 2.1` and `ISO 15118-20` interfaces (`SwitchEV/iso15118`, `EVerest/libiso15118`, `mobilityhouse/ocpp` per [`plan/verified_sources.md`](plan/verified_sources.md)).
+- [`pipeline/telemetry_export.py`](pipeline/telemetry_export.py) enforces `[timestamp, bus_id, p_mw, q_mvar, v_pu, k_trafo]` telemetry formatting for downstream output-only `N4SID-Kalman` estimation across `OCPP 2.1` and `ISO 15118-20` interfaces (`SwitchEV/iso15118`, `EVerest/libiso15118`, `mobilityhouse/ocpp`).
 
 ### Explicitly Out of Scope
 - Residential LV (`415 V`) Volt-VAR / Volt-Watt saturation and Time-of-Use rebound replication.
@@ -120,7 +120,7 @@ To close potential physics and thermal-model critiques across balanced distribut
 
 1. **100% Public Open-Data Benchmarks Only:** Every network model, load trace, charging profile, and weather record comes exclusively from public open benchmarks and peer-reviewed or regulatory sources (`egrimod-nem`, `AEMO MMSDM 2017`, `SimBench 1-HVMV-mixed` / `1-MV-rural`, `NREL HDEV Depot`, `Fraunhofer VESUVIO`, `Open-Meteo` Berlin/Brandenburg `2025`, `Zenodo 14065331`, `IEC 60076-7:2018`, `VDE-AR-N 4110`, `OCPP 2.1`, `ISO 15118-20`).
 2. **Strict Separation from Proprietary Information:** Zero proprietary employer or OEM telemetry, confidential field logs, or branded product identifiers may enter this repository, its commit history, its datasets, or derived manuscripts. Raw downloaded datasets live strictly locally in gitignored `data/raw/`.
-3. **Two-Tier Citation Discipline:** External leads tracked in [`plan/verified_sources.md`](plan/verified_sources.md) undergo primary-source live verification.
+3. **Two-Tier Citation Discipline:** External literature, standards, and regulatory filings are verified directly from primary DOIs and official statutory texts before parameters enter `pipeline/`.
 4. **Deterministic Verification:** Core helpers, dataset manifests, schema contracts, ODE steady states, and CSV/figure integrity are covered by reproducible tests in [`tests/test_physics_reproducibility.py`](tests/test_physics_reproducibility.py).
 
 ---
@@ -141,10 +141,8 @@ open-mcs-v2g-thermal-audit/
 ├── CITATION.cff                           # Machine-readable v1.0.0 Zenodo/academic citation manifest
 ├── CONTRIBUTING.md                        # Cleanroom, citation-verification & testing contribution guide
 ├── pyproject.toml                         # Python >=3.11 package & dependency manifest
-├── .gitignore                             # Ignores .venv/, data/raw/, caches & local-only drafts
-├── Makefile                               # setup, test, data-status, audit, defense, sprint3/4, track-d, plots, mcp, all
-├── plan/
-│   └── verified_sources.md                # Live-check tracker for external datasets & DOIs
+├── .gitignore                             # Ignores .venv/, data/raw/, caches & local-only drafts (content/, docs/, plan/)
+├── Makefile                               # setup, test, data-status, hosting, thermal, replication, sensitivity, economics, sysid, dynamics, plots, mcp, all
 ├── data/
 │   └── fetch_open_data.py                 # Public open-benchmark downloader & local inventory
 ├── mcp_server/
@@ -154,18 +152,18 @@ open-mcs-v2g-thermal-audit/
 ├── pipeline/
 │   ├── grid_common.py                     # Grounded Y_th/Z_bus extraction, gamma_ij & PF math
 │   ├── ev_duty_cycles.py                  # NREL/VESUVIO duty cycles, GRST/SLP & MITNETZ FCA guards
-│   ├── ev_hub_split_audit.py              # Exp A (Z_bus split) & Exp B (Layer 1/2 Q(V) validation)
-│   ├── ev_trafo_thermal_fca_audit.py      # DE 8,760 h IEC 60076-7 thermal, heatwave, FCA & wear audit
-│   ├── cross_grid_replication_audit.py    # AU egrimod-nem/AEMO vs. DE SimBench cross-grid audit
-│   ├── reviewer_defense_sprints12.py      # Sprints 1 & 2 (Q1-Q3, Q6-Q10, Q27)
-│   ├── sprint3_policy_carbon_foresight.py # Sprint 3 (Q11, Q15, Q20, Q26, Q28)
-│   ├── sprint4_unbalanced_mobility_n4sid.py # Sprint 4 (Q5 3-ph, Q19 MC trucks, Q21 IV-N4SID, Q22 OCPP)
-│   ├── track_d_dynamic_emt_cyber_audit.py # Track D E2+ ODE (Q4/Q23 150 ms LVRT, Q24 MaDIoT 3.0)
+│   ├── zbus_hosting_audit.py              # Exp A (Z_bus split) & Exp B (Layer 1/2 Q(V) validation)
+│   ├── thermal_fca_audit.py               # DE 8,760 h IEC 60076-7 thermal, heatwave, FCA & wear audit
+│   ├── cross_grid_nem_audit.py            # AU egrimod-nem/AEMO vs. DE SimBench cross-grid audit
+│   ├── sensitivity_ablation_audit.py      # Physics, cooling-failure, gradient & equal-K suite (Q1-Q3, Q6-Q10, Q27)
+│   ├── policy_carbon_economics.py         # Policy, foresight, LMCE proxy & CRF economics (Q11, Q15, Q20, Q26, Q28)
+│   ├── unbalanced_mobility_sysid.py       # 3-phase unbalance, stochastic truck V2G & IV-N4SID/OCPP (Q5, Q19, Q21, Q22)
+│   ├── dae_dynamics_cyber_screen.py       # Reduced-order DAE pre-HIL LVRT & MaDIoT 3.0 screening (Q4, Q23, Q24)
 │   └── telemetry_export.py                # Anchor Bet 2 schema & closed-loop PCC M&V helpers
 ├── scripts/
 │   └── plot_publication_figures.py        # Generates 11 high-signal 300 dpi figures in results/figures/
 ├── results/
-│   ├── *.csv & *.json                     # Reproducible Exp A/B, DE/AU, Sprints 1-4 & Track D outputs
+│   ├── *.csv & *.json                     # Reproducible hosting, thermal, NEM, sensitivity, policy, sysid & dynamics outputs
 │   └── figures/*.png                      # Publication figures (Figs. 1-11)
 └── tests/
     ├── test_physics_reproducibility.py    # Deterministic physics, ODE, schema & artifact checks
@@ -195,5 +193,5 @@ make mcp
 
 ## Contributing & License
 
-- **Contributions:** Please review [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request; all contributions must follow the **Open-Data & IP Cleanroom Policy**, primary-source verification in [`plan/verified_sources.md`](plan/verified_sources.md), and deterministic unit tests (`make test`).
+- **Contributions:** Please review [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request; all contributions must follow the **Open-Data & IP Cleanroom Policy**, primary-source verification against public standards/DOIs, and deterministic unit tests (`make test`).
 - **License:** Licensed under the **Apache License, Version 2.0** — see [`LICENSE`](LICENSE) for full terms.

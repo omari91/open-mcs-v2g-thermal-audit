@@ -1057,7 +1057,7 @@ def main() -> int:
     """CLI entrypoint running the full Week-3 IEC 60076-7 thermal, FCA, M&V, and wear audit."""
     res = run_trafo_thermal_fca_audit()
     print(
-        f"[ev_trafo_thermal_fca_audit] Completed 8,760 h audit in {res['elapsed_s']:.2f}s "
+        f"[thermal_fca_audit] Completed 8,760 h audit in {res['elapsed_s']:.2f}s "
         f"(Dunkelflaute hours={res['dunkelflaute_hours']})."
     )
     print(f"  AC Surrogate Check (N1_Firm 1_Flat20MW_DC_Ref, 48h): {res['ac_check_flat']}")

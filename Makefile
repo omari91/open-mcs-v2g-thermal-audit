@@ -11,7 +11,7 @@ else
 PYTHON := python3
 endif
 
-.PHONY: setup test data-status audit defense sprint3 sprint4 track-d plots mcp all clean
+.PHONY: setup test data-status hosting thermal replication sensitivity economics sysid dynamics plots mcp all clean
 
 setup:
 	$(UV) venv --python $(PYTHON_VERSION) .venv && $(UV) pip install --python $(VENV_PYTHON) -e ".[dev]"
@@ -22,28 +22,40 @@ test:
 data-status:
 	PYTHONPATH=. $(PYTHON) data/fetch_open_data.py --status
 
-# Runs grounded Z_bus EV hub split, 8,760 h DE thermal/FCA audit, and AU vs. DE cross-grid check.
-audit:
-	@echo "[audit] Running Z_bus split, 8,760 h DE thermal/FCA, and AU vs. DE cross-grid audits..."
-	PYTHONPATH=. $(PYTHON) -m pipeline.ev_hub_split_audit
-	PYTHONPATH=. $(PYTHON) -m pipeline.ev_trafo_thermal_fca_audit
-	PYTHONPATH=. $(PYTHON) -m pipeline.cross_grid_replication_audit
+# 1. Grounded Z_bus EV/MCS hub split & Layer 1/2 Q(V) validation.
+hosting:
+	@echo "[hosting] Running Z_bus split and Layer 1/2 hosting validation..."
+	PYTHONPATH=. $(PYTHON) -m pipeline.zbus_hosting_audit
 
-defense:
-	@echo "[defense] Running Reviewer-Defense Sprints 1 & 2 (Q1-Q3, Q6-Q10, Q27)..."
-	PYTHONPATH=. $(PYTHON) -m pipeline.reviewer_defense_sprints12
+# 2. 8,760 h DE IEC 60076-7 thermal, heatwave, FCA & PCC M&V audit.
+thermal:
+	@echo "[thermal] Running 8,760 h DE IEC 60076-7 thermal/FCA/M&V audit..."
+	PYTHONPATH=. $(PYTHON) -m pipeline.thermal_fca_audit
 
-sprint3:
-	@echo "[sprint3] Running Sprint 3 Policy, Carbon & Economic Sensitivity (Q11, Q15, Q20, Q26, Q28)..."
-	PYTHONPATH=. $(PYTHON) -m pipeline.sprint3_policy_carbon_foresight
+# 3. AU (egrimod-nem/AEMO) vs. DE (SimBench) cross-grid replication.
+replication:
+	@echo "[replication] Running AU vs. DE cross-grid replication audit..."
+	PYTHONPATH=. $(PYTHON) -m pipeline.cross_grid_nem_audit
 
-sprint4:
-	@echo "[sprint4] Running Sprint 4 3-Phase Asymmetry, Freight Mobility & IV-N4SID (Q5, Q19, Q21, Q22)..."
-	PYTHONPATH=. $(PYTHON) -m pipeline.sprint4_unbalanced_mobility_n4sid
+# 4. Physics, cooling-failure, gradient, tropical-night & equal-K sensitivity suite (Q1-Q3, Q6-Q10, Q27).
+sensitivity:
+	@echo "[sensitivity] Running physics & thermal ablation suite (Q1-Q3, Q6-Q10, Q27)..."
+	PYTHONPATH=. $(PYTHON) -m pipeline.sensitivity_ablation_audit
 
-track-d:
-	@echo "[track-d] Running Track D Pre-HIL LVRT & MaDIoT 3.0 Time-Domain DAE (Q4, Q23, Q24)..."
-	PYTHONPATH=. $(PYTHON) -m pipeline.track_d_dynamic_emt_cyber_audit
+# 5. Policy, foresight gap, LMCE carbon proxy & capped-life CRF economics (Q11, Q15, Q20, Q26, Q28).
+economics:
+	@echo "[economics] Running policy, carbon proxy & CRF economics suite (Q11, Q15, Q20, Q26, Q28)..."
+	PYTHONPATH=. $(PYTHON) -m pipeline.policy_carbon_economics
+
+# 6. Three-phase unbalance, stochastic freight V2G & closed-loop IV-N4SID/OCPP control (Q5, Q19, Q21, Q22).
+sysid:
+	@echo "[sysid] Running 3-phase asymmetry, freight V2G & IV-N4SID/OCPP suite (Q5, Q19, Q21, Q22)..."
+	PYTHONPATH=. $(PYTHON) -m pipeline.unbalanced_mobility_sysid
+
+# 7. Reduced-order positive-sequence DAE pre-HIL LVRT & MaDIoT 3.0 screening (Q4, Q23, Q24).
+dynamics:
+	@echo "[dynamics] Running pre-HIL DAE LVRT & MaDIoT 3.0 screening (Q4, Q23, Q24)..."
+	PYTHONPATH=. $(PYTHON) -m pipeline.dae_dynamics_cyber_screen
 
 plots:
 	@echo "[plots] Generating narrative publication charts in results/figures/..."
@@ -52,7 +64,7 @@ plots:
 mcp:
 	PYTHONPATH=. $(PYTHON) -m mcp_server.server
 
-all: audit defense sprint3 sprint4 track-d plots test
+all: hosting thermal replication sensitivity economics sysid dynamics plots test
 
 clean:
 	find . -type d -name "__pycache__" -prune -exec rm -rf {} +

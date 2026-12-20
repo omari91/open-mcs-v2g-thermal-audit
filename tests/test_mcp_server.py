@@ -103,8 +103,8 @@ class TestMCPServerSchemasAndTools(unittest.TestCase):
         self.assertAlmostEqual(res_zero["c_qualified_mw"], 6.067, places=2)
         self.assertAlmostEqual(res_zero["haircut_pct"], 10.17, places=2)
 
-    def test_wear_indifference_matches_sprint3_csv(self) -> None:
-        with (RESULTS_DIR / "sprint3_capped_life_wear_frontier.csv").open(newline="", encoding="utf-8") as fh:
+    def test_wear_indifference_matches_policy_csv(self) -> None:
+        with (RESULTS_DIR / "policy_capped_life_wear_frontier.csv").open(newline="", encoding="utf-8") as fh:
             rows = list(csv.DictReader(fh))
         by_key = {
             (
@@ -254,8 +254,7 @@ class TestMCPServerSchemasAndTools(unittest.TestCase):
         for local_only in (
             "content/",
             "docs/manuscript-draft-v1.md",
-            "plan/reviewer-defense-30-qa.md",
-            "plan/v2g_g2v_research_roadmap.md",
+            "plan/",
         ):
             self.assertIn(local_only, gitignore_text)
 
