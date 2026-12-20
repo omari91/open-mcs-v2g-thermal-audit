@@ -96,6 +96,22 @@ To close potential physics and thermal-model critiques across balanced distribut
 
 ---
 
+### Anchor Bet 2 & Years 2–4 Selective Fusion (`Figs. 12–13`)
+
+| Protocol-Coupled Blind `[P, Q, V]` Stiffness (Anchor Bet 2) | Multi-Site VPP Herd-Shock, Blind Edge & E3 Handoff (Years 2–4) |
+| :---: | :---: |
+| ![Protocol Blind Stiffness](results/figures/fig12_protocol_blind_stiffness.png) | ![VPP Herd Shock Fusion](results/figures/fig13_vpp_herd_shock_fusion.png) |
+
+- **Protocol-Coupled Blind `[P, Q, V]` Stiffness Estimator (`pipeline/protocol_blind_stiffness.py`, `make blind-stiffness`, Fig. 12):**
+  - *Zenodo `14065331` Anonymized Replay (`protocol_zenodo_waveform_calibration.csv`):* Across `6` anonymized dynamic EV waveforms (`EV_Lab_DC_Bidir_01..04`, `EV_Lab_AC_Unidir_01..02`) replayed on `SimBench 1-MV-rural` Bus `8` (`AC_BPT_DER`, `15%` packet drops), blind `IV-N4SID-Kalman` achieves `2.27%–8.70%` `R_th` error, **`0.48%–3.18%`** `X_th` error, and **`1.29%–8.23%`** `R/X` error on bidirectional DC V2G traces (`1.30%–5.09%` `X_th` error on unidirectional AC).
+  - *Cross-Tier `ISO 15118-20` / `OCPP 2.1` Recovery (`protocol_blind_stiffness_audit.csv`):* Across `CIGRE LV` (`0.4 kV`, `R/X = 2.389`), `CIGRE MV` (`20 kV`, `R/X = 0.548`), and `SimBench MV Rural` (`20 kV`, `R/X = 0.646`), closed-loop `Q(V)` droop and unseen behind-the-meter drift push `Naive_OLS` `X_th` error to `33.9%–423.4%`, whereas orthogonal `±2.5%` `PRBS` + `IV-N4SID-Kalman` recovers `X_th` to **`0.40%–6.43%`** on MV/Rural grids (`3.66%` on LV `DC_BPT`, `27.41%` on LV `AC_BPT_DER`). On asynchronous `V2G_Split` (`500 ms` clock skew, `q_observable=False`, `57%` DSO controllability), blind two-tap FIR lag compensation reduces `R_th` error from `44.9%–116.2%` down to **`2.34%–16.97%`** while cleanly flagging `X_th` unobservability without `OCPP 2.1` reactive reporting. Across `0% -> 15% -> 30%` drops, post-warmup Sinopoli Kalman covariance remains strictly monotonic (`max ||P||_F = 2.0e-6 -> 1.3e-5 -> 1.7e-5 <= 0.00785`), RMSE stays `0.00019–0.00277 p.u.`, and false alarms remain **`0.0%`**.
+- **Years 2–4 VPP Herd-Shock Fusion, Geospatial Bridge & `E3` HIL Manifest (`pipeline/vpp_herd_shock_fusion.py`, `make vpp-fusion`, Fig. 13):**
+  - *DE & AU Price-Reversal Herd Shocks (`vpp_herd_shock_fusion_audit.csv`):* On `DE SimBench 20 kV` (`5 × 4 MW`, `Dunkelflaute_Peak`), unscreened or ramp-only coupled corridors (`mean_gamma = 0.9289`) suffer `33.3%–37.5%` AC NR convergence, `254.3%` branch loading, `1.281 p.u.` overvoltage spikes, and `139.9–140.2 °C` trafo hot-spots; decoupling plus blind `IV-N4SID` local edge throttling restores **`100.0%` AC convergence**, holds loading at **`97.63%`** (`87.11 °C`), and retains **`99.60%`** of oracle `Z_bus` flexibility (`79.35 / 79.67 MWh`). On `AU egrimod-nem 132 kV` (`5 × 20 MW`) during the real `AEMO 2017-01-30` **`2,346.05 AUD/MWh`** spike, coupled corridors sag to `0.699 p.u.` (`49.03 Hz` UFLS risk) even with a `6%/min` ramp limit, while decoupled blind edge fusion holds **`0.903–1.030 p.u.`**, `49.990 Hz`, `57.99 °C`, and **`100.0%`** oracle flexibility (`1,520.48 MWh`). Under a `50%` coupled `MaDIoT 3.0` blast, decoupled firmware control holds **`49.990 Hz`** (`0.002 Hz/s` vs `46.551 Hz`, `0.931 Hz/s` unclamped).
+  - *`IEEE ETECOM 2025` Demand-Only vs. `T_i(K)` Siting (`vpp_geospatial_vs_impedance_siting.csv`):* Pure top-subnet demand siting clusters high coupling (`max_pair_gamma = 0.9646`, `136.5%` line / `157.9%` `N-1` trafo loading in `Lag090`), whereas greedy demand siting gated by **`max_pair_gamma < 0.35 AND min_eff_scr >= 8.0`** drops `max_pair_gamma` **`22×`** to **`0.0446`**, keeps `98.6%` of top-5 demand (`4.662 / 4.729 MW`), and halves `OffPeak Lag090` `N-1` trafo loading (`90.4% -> 45.1%`).
+  - *Actionable `E3` (`OPAL-RT` HIL) Hand-Off Manifest ([`results/e3_hil_handoff_manifest.json`](results/e3_hil_handoff_manifest.json)):* Exports **`28`** escalated weak-SCR (`< 3.5`), high-coupling (`max_pair_gamma >= 0.20`), and `MaDIoT 3.0` cases with sub-cycle `150 ms / 0.25 p.u.` LVRT and `NERC Level 3 / NOGRR282 / PJM ER27-522` pass thresholds (`E3` HIL & `E4` live field remain outside Python software scope).
+
+---
+
 ## Research Scope
 
 ### Primary Focus — Anchor Bet 1 (`20–33 kV` Large-Load & MCS Hub Thermal Recovery, PCC M&V & FCA Economics)
@@ -105,14 +121,13 @@ To close potential physics and thermal-model critiques across balanced distribut
 - **FCA Curtailment & Hybrid Storage / Wear Indifference Frontier:** Model MITNETZ-style FCA constraints (`23:00–05:00` night window, `25%` Dunkelflaute floor, `6%/min` ramp limit, `FCR <= 25%` / `aFRR <= 30%`) alongside EV battery wear (`$118–$300/kWh`, linear BDM vs. nonlinear `wAh`, `+9%` optimal-SoC life extension) and `20%` kinetic flywheel + `80%` LFP smoothing.
 - **Layer 1 (G2V) vs. Layer 2 (V2G + `IEC 60076-7`) Validation Benchmark:** Quantify linear `Z_bus` triage clearance rates, linear-vs-AC-NR `Q(V)` drift, and incremental V2G hosting capacity ([`pipeline/zbus_hosting_audit.py`](pipeline/zbus_hosting_audit.py)).
 
-### Downstream Interface Hook — Anchor Bet 2 (Blind `[P, Q, V]` Grid Stiffness Estimation)
-- [`pipeline/telemetry_export.py`](pipeline/telemetry_export.py) enforces `[timestamp, bus_id, p_mw, q_mvar, v_pu, k_trafo]` telemetry formatting for downstream output-only `N4SID-Kalman` estimation across `OCPP 2.1` and `ISO 15118-20` interfaces (`SwitchEV/iso15118`, `EVerest/libiso15118`, `mobilityhouse/ocpp`).
+### Active Benchmark Modules — Anchor Bet 2 & Years 2–4 Selective Fusion
+- [`pipeline/telemetry_export.py`](pipeline/telemetry_export.py) enforces `[timestamp, bus_id, p_mw, q_mvar, v_pu, k_trafo]` schemas consumed by [`pipeline/protocol_blind_stiffness.py`](pipeline/protocol_blind_stiffness.py) (`IV-N4SID-Kalman` over `ISO 15118-20` / `OCPP 2.1`) and [`pipeline/vpp_herd_shock_fusion.py`](pipeline/vpp_herd_shock_fusion.py) (`T_i(K)` multi-site VPP price-reversal & `MaDIoT 3.0` defense).
 
-### Explicitly Out of Scope
+### Explicitly Out of Scope (Physical Hardware / Field Trials)
 - Residential LV (`415 V`) Volt-VAR / Volt-Watt saturation and Time-of-Use rebound replication.
 - Full agent-based spatio-temporal travel/mobility simulation.
-- Sub-cycle electromagnetic transient (EMT / PSCAD) relay design (flagged via the `30%` converter-to-`S_sc` gate).
-- LaTeX monograph typesetting.
+- Physical `SLP E3` real-time `OPAL-RT` / `PSCAD` EMT hardware-in-the-loop (HIL) relay certification and `SLP E4` live substation field trials (exported cleanly to `results/e3_hil_handoff_manifest.json`).
 
 ---
 
@@ -142,7 +157,7 @@ open-mcs-v2g-thermal-audit/
 ├── CONTRIBUTING.md                        # Cleanroom, citation-verification & testing contribution guide
 ├── pyproject.toml                         # Python >=3.11 package & dependency manifest
 ├── .gitignore                             # Ignores .venv/, data/raw/, caches & local-only drafts (content/, docs/, plan/)
-├── Makefile                               # setup, test, data-status, hosting, thermal, replication, sensitivity, economics, sysid, dynamics, plots, mcp, all
+├── Makefile                               # setup, test, data-status, hosting, thermal, replication, sensitivity, economics, sysid, dynamics, blind-stiffness, vpp-fusion, plots, mcp, all
 ├── data/
 │   └── fetch_open_data.py                 # Public open-benchmark downloader & local inventory
 ├── mcp_server/
@@ -159,12 +174,14 @@ open-mcs-v2g-thermal-audit/
 │   ├── policy_carbon_economics.py         # Policy, foresight, LMCE proxy & CRF economics (Q11, Q15, Q20, Q26, Q28)
 │   ├── unbalanced_mobility_sysid.py       # 3-phase unbalance, stochastic truck V2G & IV-N4SID/OCPP (Q5, Q19, Q21, Q22)
 │   ├── dae_dynamics_cyber_screen.py       # Reduced-order DAE pre-HIL LVRT & MaDIoT 3.0 screening (Q4, Q23, Q24)
-│   └── telemetry_export.py                # Anchor Bet 2 schema & closed-loop PCC M&V helpers
+│   ├── telemetry_export.py                # Anchor Bet 2 schema & closed-loop PCC M&V helpers
+│   ├── protocol_blind_stiffness.py        # Anchor Bet 2: Zenodo 14065331 & ISO 15118-20/OCPP 2.1 blind IV-N4SID-Kalman
+│   └── vpp_herd_shock_fusion.py           # Years 2-4 fusion: VPP herd shocks, MaDIoT 3.0, ETECOM 2025 bridge & E3 manifest
 ├── scripts/
-│   └── plot_publication_figures.py        # Generates 11 high-signal 300 dpi figures in results/figures/
+│   └── plot_publication_figures.py        # Generates 13 high-signal 300 dpi figures in results/figures/
 ├── results/
-│   ├── *.csv & *.json                     # Reproducible hosting, thermal, NEM, sensitivity, policy, sysid & dynamics outputs
-│   └── figures/*.png                      # Publication figures (Figs. 1-11)
+│   ├── *.csv & *.json                     # Reproducible hosting, thermal, NEM, policy, sysid, dynamics, stiffness & fusion outputs
+│   └── figures/*.png                      # Publication figures (Figs. 1-13)
 └── tests/
     ├── test_physics_reproducibility.py    # Deterministic physics, ODE, schema & artifact checks
     └── test_mcp_server.py                 # MCP tools, resources, prompts, bounds & cleanroom checks
@@ -182,7 +199,7 @@ make setup
 python data/fetch_open_data.py --list
 make data-status
 
-# 3. Run full pipeline (Exp A/B, DE/AU thermal, Sprints 1-4, Track D, Figs. 1-11 & tests)
+# 3. Run full pipeline (Exp A/B, DE/AU thermal, Sprints 1-4, Track D, Anchor Bet 2, VPP Fusion, Figs. 1-13 & tests)
 make all
 
 # 4. Launch the local stdio MCP server (see mcp_server/README.md for client configs)

@@ -1,0 +1,273 @@
+{
+  "schema_version": "1.0.0",
+  "slp_source_tier": "E2+_TimeDomain_DAE_PreHIL_Gate",
+  "slp_target_tier": "E3_HIL_PHIL_OPAL_RT",
+  "escalation_gate_rule": "min_eff_scr < 3.5 OR converter_to_ssc > 0.30 OR max_pair_gamma >= 0.20 OR subcycle_relay_certification",
+  "acceptance_criteria": {
+    "fault_profile": "150 ms symmetrical & asymmetrical sag to 0.25 p.u.",
+    "max_pll_angle_deg": 90.0,
+    "max_post_fault_recovery_s": 1.5,
+    "frequency_ufls_floor_hz": 49.2,
+    "max_rocof_hz_s": 0.5,
+    "standards_scope": [
+      "NERC_Level3_Alert",
+      "NOGRR282",
+      "PJM_ER27_522"
+    ]
+  },
+  "n_escalated_cases": 28,
+  "escalated_cases": [
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G03_1Mid33_3Dec_Lag090",
+      "trigger_reason": "coupled_gamma>=0.20",
+      "min_eff_scr": 12.031,
+      "max_pair_gamma": 0.3017,
+      "mean_gamma": 0.0356,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G05_2Low_2Dec_Lag090",
+      "trigger_reason": "coupled_gamma>=0.20",
+      "min_eff_scr": 8.201,
+      "max_pair_gamma": 0.2494,
+      "mean_gamma": 0.0631,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G04_1Clu_3Dec_Lag090",
+      "trigger_reason": "coupled_gamma>=0.20",
+      "min_eff_scr": 5.707,
+      "max_pair_gamma": 0.8772,
+      "mean_gamma": 0.0922,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G06_3Low_1Dec_Lag090",
+      "trigger_reason": "coupled_gamma>=0.20",
+      "min_eff_scr": 8.085,
+      "max_pair_gamma": 0.2494,
+      "mean_gamma": 0.1102,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G08_2Clu_2Dec_Lag090",
+      "trigger_reason": "coupled_gamma>=0.20",
+      "min_eff_scr": 3.777,
+      "max_pair_gamma": 0.9511,
+      "mean_gamma": 0.2776,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G07_4Low_Lag090",
+      "trigger_reason": "coupled_gamma>=0.20",
+      "min_eff_scr": 4.316,
+      "max_pair_gamma": 0.992,
+      "mean_gamma": 0.3086,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G10_3Clu_1Dec_Lag090",
+      "trigger_reason": "weak_scr<3.5",
+      "min_eff_scr": 2.865,
+      "max_pair_gamma": 0.9696,
+      "mean_gamma": 0.561,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G09_4Mid35_Lag090",
+      "trigger_reason": "coupled_gamma>=0.20",
+      "min_eff_scr": 8.445,
+      "max_pair_gamma": 1.0,
+      "mean_gamma": 0.5796,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G11_2Clu_2Mid_Lag090",
+      "trigger_reason": "weak_scr<3.5",
+      "min_eff_scr": 3.414,
+      "max_pair_gamma": 1.0,
+      "mean_gamma": 0.6158,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G12_Pure_Clustered_Lag090",
+      "trigger_reason": "weak_scr<3.5",
+      "min_eff_scr": 2.364,
+      "max_pair_gamma": 0.9854,
+      "mean_gamma": 0.9289,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G03_1Mid33_3Dec_GFM_Lead095",
+      "trigger_reason": "coupled_gamma>=0.20",
+      "min_eff_scr": 12.031,
+      "max_pair_gamma": 0.3017,
+      "mean_gamma": 0.0356,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G05_2Low_2Dec_GFM_Lead095",
+      "trigger_reason": "coupled_gamma>=0.20",
+      "min_eff_scr": 8.201,
+      "max_pair_gamma": 0.2494,
+      "mean_gamma": 0.0631,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G04_1Clu_3Dec_GFM_Lead095",
+      "trigger_reason": "coupled_gamma>=0.20",
+      "min_eff_scr": 5.707,
+      "max_pair_gamma": 0.8772,
+      "mean_gamma": 0.0922,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G06_3Low_1Dec_GFM_Lead095",
+      "trigger_reason": "coupled_gamma>=0.20",
+      "min_eff_scr": 8.085,
+      "max_pair_gamma": 0.2494,
+      "mean_gamma": 0.1102,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G08_2Clu_2Dec_GFM_Lead095",
+      "trigger_reason": "coupled_gamma>=0.20",
+      "min_eff_scr": 3.777,
+      "max_pair_gamma": 0.9511,
+      "mean_gamma": 0.2776,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G07_4Low_GFM_Lead095",
+      "trigger_reason": "coupled_gamma>=0.20",
+      "min_eff_scr": 4.316,
+      "max_pair_gamma": 0.992,
+      "mean_gamma": 0.3086,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G10_3Clu_1Dec_GFM_Lead095",
+      "trigger_reason": "weak_scr<3.5",
+      "min_eff_scr": 2.865,
+      "max_pair_gamma": 0.9696,
+      "mean_gamma": 0.561,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G09_4Mid35_GFM_Lead095",
+      "trigger_reason": "coupled_gamma>=0.20",
+      "min_eff_scr": 8.445,
+      "max_pair_gamma": 1.0,
+      "mean_gamma": 0.5796,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G11_2Clu_2Mid_GFM_Lead095",
+      "trigger_reason": "weak_scr<3.5",
+      "min_eff_scr": 3.414,
+      "max_pair_gamma": 1.0,
+      "mean_gamma": 0.6158,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "q1_gamma_phase_transition",
+      "case_id": "G12_Pure_Clustered_GFM_Lead095",
+      "trigger_reason": "weak_scr<3.5",
+      "min_eff_scr": 2.364,
+      "max_pair_gamma": 0.9854,
+      "mean_gamma": 0.9289,
+      "hil_test_profile": "150ms_0.25pu_LVRT_plus_multi_converter_EMT"
+    },
+    {
+      "source_audit": "dynamics_lvrt_pll_vsm_audit",
+      "case_id": "SCR_2.36_GFL_SRF_PLL",
+      "trigger_reason": "scr_below_emt_gate_3.5",
+      "min_eff_scr": 2.36,
+      "max_abs_angle_deg": 108.8,
+      "pll_loss_of_sync": true,
+      "hil_test_profile": "150ms_0.25pu_LVRT_OPAL_RT"
+    },
+    {
+      "source_audit": "dynamics_lvrt_pll_vsm_audit",
+      "case_id": "SCR_2.36_GFM_VSM_Droop",
+      "trigger_reason": "scr_below_emt_gate_3.5",
+      "min_eff_scr": 2.36,
+      "max_abs_angle_deg": 62.59,
+      "pll_loss_of_sync": false,
+      "hil_test_profile": "150ms_0.25pu_LVRT_OPAL_RT"
+    },
+    {
+      "source_audit": "vpp_herd_shock_fusion_audit",
+      "case_id": "DE_SimBench_20kV_HVMV_Price_Reversal_Herd_1_Unscreened_Price_Herd",
+      "trigger_reason": "weak_scr<3.5",
+      "min_eff_scr": 2.364,
+      "max_pair_gamma": 0.9854,
+      "mean_gamma": 0.9289,
+      "hil_test_profile": "MaDIoT_3.0_plus_multi_converter_HIL"
+    },
+    {
+      "source_audit": "vpp_herd_shock_fusion_audit",
+      "case_id": "DE_SimBench_20kV_HVMV_Price_Reversal_Herd_2_RampCap_Only_6pctMin",
+      "trigger_reason": "weak_scr<3.5",
+      "min_eff_scr": 2.364,
+      "max_pair_gamma": 0.9854,
+      "mean_gamma": 0.9289,
+      "hil_test_profile": "MaDIoT_3.0_plus_multi_converter_HIL"
+    },
+    {
+      "source_audit": "vpp_herd_shock_fusion_audit",
+      "case_id": "DE_SimBench_20kV_HVMV_MaDIoT_3_0_Attack_1_Unscreened_Price_Herd",
+      "trigger_reason": "weak_scr<3.5",
+      "min_eff_scr": 2.364,
+      "max_pair_gamma": 0.9854,
+      "mean_gamma": 0.9289,
+      "hil_test_profile": "MaDIoT_3.0_plus_multi_converter_HIL"
+    },
+    {
+      "source_audit": "vpp_herd_shock_fusion_audit",
+      "case_id": "DE_SimBench_20kV_HVMV_MaDIoT_3_0_Attack_2_RampCap_Only_6pctMin",
+      "trigger_reason": "weak_scr<3.5",
+      "min_eff_scr": 2.364,
+      "max_pair_gamma": 0.9854,
+      "mean_gamma": 0.9289,
+      "hil_test_profile": "MaDIoT_3.0_plus_multi_converter_HIL"
+    },
+    {
+      "source_audit": "vpp_herd_shock_fusion_audit",
+      "case_id": "AU_egrimod_NEM_132kV_Price_Reversal_Herd_1_Unscreened_Price_Herd",
+      "trigger_reason": "coupled_gamma>=0.20_or_conv_ratio>0.30",
+      "min_eff_scr": 3.921,
+      "max_pair_gamma": 0.9885,
+      "mean_gamma": 0.8153,
+      "hil_test_profile": "MaDIoT_3.0_plus_multi_converter_HIL"
+    },
+    {
+      "source_audit": "vpp_herd_shock_fusion_audit",
+      "case_id": "AU_egrimod_NEM_132kV_Price_Reversal_Herd_2_RampCap_Only_6pctMin",
+      "trigger_reason": "coupled_gamma>=0.20_or_conv_ratio>0.30",
+      "min_eff_scr": 3.921,
+      "max_pair_gamma": 0.9885,
+      "mean_gamma": 0.8153,
+      "hil_test_profile": "MaDIoT_3.0_plus_multi_converter_HIL"
+    }
+  ]
+}
