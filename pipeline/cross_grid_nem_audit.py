@@ -13,7 +13,7 @@ from pipeline.ev_duty_cycles import (
     FCAConfig,
     build_duty_cycle_profile,
 )
-from pipeline.ev_trafo_thermal_fca_audit import (
+from pipeline.thermal_fca_audit import (
     DEFAULT_RATED_HUB_MW,
     NORMAL_LIFE_HOURS,
     SCENARIO_GRST_MAP,
@@ -623,7 +623,7 @@ def run_cross_grid_replication_audit(
 def main() -> int:
     """CLI entrypoint running AU vs. DE cross-grid replication audit."""
     res = run_cross_grid_replication_audit()
-    print(f"[cross_grid_replication_audit] Completed 5,856-step AU + DE comparison in {res['elapsed_s']:.2f}s.")
+    print(f"[cross_grid_nem_audit] Completed 5,856-step AU + DE comparison in {res['elapsed_s']:.2f}s.")
     print(f"  AU Peak-Day AC Surrogate Check (1_Flat20MW_DC_Ref, 48 steps): {res['au_ac_check_flat']}")
     print(f"  AU Peak-Day AC Surrogate Check (4_MCS_V2G_BESS_FCA, 48 steps): {res['au_ac_check_fca']}")
     print(f"  CSVs written: au_rows={res['au_rows']}, comparison_rows={res['comparison_rows']}.")

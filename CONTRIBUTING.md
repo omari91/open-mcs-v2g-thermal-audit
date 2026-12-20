@@ -14,8 +14,8 @@ Thank you for your interest in contributing to `open-mcs-v2g-thermal-audit`. Bec
 
 ## 2. Two-Tier Source & Dataset Provenance
 
-- **Register Leads First in [`plan/verified_sources.md`](plan/verified_sources.md):** Before citing a paper, standard, or tariff limit — or hard-coding a regulatory or equipment parameter in `pipeline/` — add the primary source (peer-reviewed paper, arXiv preprint, standards body, or official statute) as `PENDING LIVE-CHECK`, verify DOIs/numbers directly from the primary source, and promote it to `VERIFIED`.
-- **Exclude Secondary Blogs & Vendor Pages:** Do not cite unverified trade blogs, marketing sheets, or social summaries in `plan/verified_sources.md` or manuscript notes.
+- **Verify Primary Sources Before Hard-Coding Parameters:** Before citing a paper, standard, or tariff limit — or hard-coding a regulatory or equipment parameter in `pipeline/` — verify DOIs, URLs, and numerical values directly against peer-reviewed papers, standards bodies, or official statutes (and document any academic citations in `CITATION.cff`).
+- **Exclude Secondary Blogs & Vendor Pages:** Do not cite unverified trade blogs, marketing sheets, or social summaries in code comments, documentation, or citation manifests.
 - **Public Dataset Manifest ([`data/fetch_open_data.py`](data/fetch_open_data.py)):** Register every public dataset with its upstream `https://` URL, verified license, and `data/raw/...` target path. Keep large raw files out of Git (`data/raw/` is excluded by [`.gitignore`](.gitignore)).
 
 ---
@@ -39,7 +39,7 @@ Thank you for your interest in contributing to `open-mcs-v2g-thermal-audit`. Bec
 ### Physical Scope & Modeling Guardrails
 - **Evidence Tier Discipline (`SLP Tier E2`):** Power-flow and thermal ODE implementations target reproducible `E2` calibrated trace + exact Newton-Raphson AC (`pandapower`) / `IEC 60076-7` validation across `GRST R1–R5` regimes.
 - **Mandatory EMT Boundary (`>30%` Converter-to-`S_sc`):** Do not claim sub-cycle EMT fault-current or protection-relay compliance from steady-state/RMS or thermal ODE solves; flag `>30%` converter ratios for downstream `E3 HIL/PHIL` / EMT study.
-- **Layer 1 vs. Layer 2 Benchmarking:** When changing screening heuristics or bidirectional dispatch rules, verify deterministic metrics in `pipeline/ev_hub_split_audit.py` (`triage_clearance_rate`, `incremental_v2g_hosting`, and linear-vs-NR drift) and closed-loop PCC M&V bounds in `pipeline/telemetry_export.py`.
+- **Layer 1 vs. Layer 2 Benchmarking:** When changing screening heuristics or bidirectional dispatch rules, verify deterministic metrics in `pipeline/zbus_hosting_audit.py` (`triage_clearance_rate`, `incremental_v2g_hosting`, and linear-vs-NR drift) and closed-loop PCC M&V bounds in `pipeline/telemetry_export.py`.
 - **Unit Test Requirement:** Every new physics helper, dataset entry, schema change, or solver must include reproducible unit tests in [`tests/test_physics_reproducibility.py`](tests/test_physics_reproducibility.py) covering nominal behavior and invalid/boundary inputs.
 
 ### File & Asset Naming Conventions
@@ -49,7 +49,7 @@ Thank you for your interest in contributing to `open-mcs-v2g-thermal-audit`. Bec
 
 | Asset Type | Convention Pattern | Canonical Example |
 | --- | --- | --- |
-| Python & MCP modules | `snake_case.py` | `ev_hub_split_audit.py` |
+| Python & MCP modules | `snake_case.py` | `zbus_hosting_audit.py` |
 | Simulation CSVs | `<topic>_<scope>.csv` | `q1_gamma_phase_transition.csv` |
 | Figures / charts | `fig<NN>_<slug>.png` | `fig01_voltage_safe_thermal_trap.png` |
 | Blog post / doc drafts | `YYYY-MM-DD-<url-slug>.md` | `2027-01-15-why-splitting-20mw-ev-hub-fails.md` |
@@ -64,5 +64,5 @@ Use focused branches off `main` and **Conventional Commits** (`feat(...)`, `fix(
 Before opening a pull request or pushing:
 - [ ] `make test` passes with zero failures or skipped assertions.
 - [ ] Changes introduce zero proprietary data, secrets, or vendor/employer brand terms.
-- [ ] Any new external references or datasets are tracked in [`plan/verified_sources.md`](plan/verified_sources.md) and [`data/fetch_open_data.py`](data/fetch_open_data.py).
+- [ ] Any new external references or datasets are verified from primary sources and registered in [`data/fetch_open_data.py`](data/fetch_open_data.py) / [`CITATION.cff`](CITATION.cff).
 - [ ] [`README.md`](README.md) stays accurate if module roles or CLI targets changed.

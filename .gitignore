@@ -22,11 +22,10 @@ data/cache/
 results/*.tmp
 *.log
 
-# Local-only publishing drafts, unpublished manuscript & working notes
+# Local-only publishing drafts, unpublished manuscript & planning notes
 content/
 docs/manuscript-draft-v1.md
-plan/reviewer-defense-30-qa.md
-plan/v2g_g2v_research_roadmap.md
+plan/
 
 # OS & local secrets/environment files
 .DS_Store

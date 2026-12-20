@@ -791,7 +791,7 @@ def main() -> int:
     """CLI entrypoint to run the SimBench Week-2 split & Layer 1/2 validation simulations."""
     if not (SIMBENCH_DIR / "1-HVMV-mixed-all-0-sw.json").is_file():
         print(
-            "[ev_hub_split_audit] Local SimBench JSON files not found in data/raw/simbench_mv_hv/."
+            "[zbus_hosting_audit] Local SimBench JSON files not found in data/raw/simbench_mv_hv/."
         )
         return 1
 

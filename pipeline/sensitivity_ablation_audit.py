@@ -7,7 +7,7 @@ from pathlib import Path
 import time
 from typing import Any, Sequence
 
-from pipeline.cross_grid_replication_audit import (
+from pipeline.cross_grid_nem_audit import (
     ANNUALIZATION_FACTOR,
     SEASON_MONTH,
     SEASONS,
@@ -21,19 +21,7 @@ from pipeline.ev_duty_cycles import (
     FCAConfig,
     build_duty_cycle_profile,
 )
-from pipeline.ev_hub_split_audit import (
-    V_LIMIT_STAT_HIGH_PU,
-    V_LIMIT_TIGHT_HIGH_PU,
-    V_LIMIT_TIGHT_LOW_PU,
-    _apply_rural_interval_state,
-    _compute_cluster_scr_metrics,
-    _qv_droop_q_mvar,
-    _scale_simbench_loads_and_res,
-    _select_hvmv_anchor_and_groups,
-    _serving_mv_subnets_and_elements,
-    compute_linear_vs_nr_drift,
-)
-from pipeline.ev_trafo_thermal_fca_audit import (
+from pipeline.thermal_fca_audit import (
     DEFAULT_RATED_HUB_MW,
     ENE_FG_HEAT_PUMP_UPLIFT_PCT,
     HEATWAVE_HOURS,
@@ -50,6 +38,18 @@ from pipeline.ev_trafo_thermal_fca_audit import (
     load_brandenburg_2025_weather,
     load_simbench_rural_hourly_profiles,
     simulate_mitnetz_fca_ems,
+)
+from pipeline.zbus_hosting_audit import (
+    V_LIMIT_STAT_HIGH_PU,
+    V_LIMIT_TIGHT_HIGH_PU,
+    V_LIMIT_TIGHT_LOW_PU,
+    _apply_rural_interval_state,
+    _compute_cluster_scr_metrics,
+    _qv_droop_q_mvar,
+    _scale_simbench_loads_and_res,
+    _select_hvmv_anchor_and_groups,
+    _serving_mv_subnets_and_elements,
+    compute_linear_vs_nr_drift,
 )
 from pipeline.grid_common import (
     DEFAULT_TRAFO_FIRM_MVA,
@@ -948,7 +948,7 @@ def run_all_sprints12(results_dir: Path = RESULTS_DIR) -> dict[str, Any]:
 def main() -> int:
     """CLI entrypoint for Reviewer-Defense Sprints 1 and 2."""
     res = run_all_sprints12()
-    print(f"[reviewer_defense_sprints12] Completed Sprints 1 & 2 in {res['elapsed_s']:.2f}s: {res}")
+    print(f"[sensitivity_ablation_audit] Completed Sprints 1 & 2 in {res['elapsed_s']:.2f}s: {res}")
     return 0
 
 

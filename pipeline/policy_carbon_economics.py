@@ -5,7 +5,7 @@ from pathlib import Path
 import time
 from typing import Any, Sequence
 
-from pipeline.cross_grid_replication_audit import (
+from pipeline.cross_grid_nem_audit import (
     ANNUALIZATION_FACTOR,
     SEASON_MONTH,
     SEASONS,
@@ -19,7 +19,7 @@ from pipeline.ev_duty_cycles import (
     build_duty_cycle_profile,
     enforce_fca_ramp_limit,
 )
-from pipeline.ev_trafo_thermal_fca_audit import (
+from pipeline.thermal_fca_audit import (
     DEFAULT_RATED_HUB_MW,
     SIMBENCH_DIR,
     WEATHER_CSV,
@@ -530,13 +530,13 @@ def run_q20_capped_life_wear_frontier(
 
 def main() -> int:
     t0 = time.perf_counter()
-    q11 = run_q11_fca_floor_sweep(out_csv=RESULTS_DIR / "sprint3_fca_floor_sweep.csv")
-    q15 = run_q15_q28_forecast_foresight_gap(out_csv=RESULTS_DIR / "sprint3_forecast_foresight_gap.csv")
-    q26 = run_q26_lmce_carbon_audit(out_csv=RESULTS_DIR / "sprint3_lmce_carbon_audit.csv")
-    q20 = run_q20_capped_life_wear_frontier(out_csv=RESULTS_DIR / "sprint3_capped_life_wear_frontier.csv")
+    q11 = run_q11_fca_floor_sweep(out_csv=RESULTS_DIR / "policy_fca_floor_sweep.csv")
+    q15 = run_q15_q28_forecast_foresight_gap(out_csv=RESULTS_DIR / "policy_forecast_foresight_gap.csv")
+    q26 = run_q26_lmce_carbon_audit(out_csv=RESULTS_DIR / "policy_lmce_carbon_audit.csv")
+    q20 = run_q20_capped_life_wear_frontier(out_csv=RESULTS_DIR / "policy_capped_life_wear_frontier.csv")
     dt = time.perf_counter() - t0
     print(
-        "[sprint3_policy_carbon_foresight] Done in "
+        "[policy_carbon_economics] Done in "
         f"{dt:.2f}s: q11={len(q11)}, q15_q28={len(q15)}, q26={len(q26)}, q20={len(q20)}"
     )
     return 0

@@ -7,8 +7,7 @@ import time
 from typing import Any
 
 from pipeline.ev_duty_cycles import FCAConfig, build_duty_cycle_profile
-from pipeline.ev_hub_split_audit import _apply_rural_interval_state
-from pipeline.ev_trafo_thermal_fca_audit import (
+from pipeline.thermal_fca_audit import (
     DEFAULT_RATED_HUB_MW,
     SIMBENCH_DIR,
     WEATHER_CSV,
@@ -18,6 +17,7 @@ from pipeline.ev_trafo_thermal_fca_audit import (
     load_simbench_rural_hourly_profiles,
     run_iec60076_7,
 )
+from pipeline.zbus_hosting_audit import _apply_rural_interval_state
 from pipeline.grid_common import (
     PF_GFM_LEADING_DEFAULT,
     PF_LAGGING_DEFAULT,
@@ -229,7 +229,7 @@ def run_q19_stochastic_ev_mobility(
     """Q19: Monte Carlo individual truck mobility + 40% SoC floor vs. stationary 24 MWh BESS."""
     import numpy as np
 
-    from pipeline.ev_trafo_thermal_fca_audit import _solve_p_for_target_k
+    from pipeline.thermal_fca_audit import _solve_p_for_target_k
 
     truck_pool = _load_empirical_truck_days()
     _, ta_8760 = load_brandenburg_2025_weather(WEATHER_CSV)
@@ -512,11 +512,11 @@ def run_q21_q22_n4sid_identifiability_and_latency(
 
 def main() -> int:
     t0 = time.perf_counter()
-    q5 = run_q5_unbalanced_3ph_hosting(out_csv=RESULTS_DIR / "sprint4_unbalanced_3ph_hosting.csv")
-    q19 = run_q19_stochastic_ev_mobility(out_csv=RESULTS_DIR / "sprint4_stochastic_ev_mobility.csv")
-    q21 = run_q21_q22_n4sid_identifiability_and_latency(out_csv=RESULTS_DIR / "sprint4_n4sid_identifiability_latency.csv")
+    q5 = run_q5_unbalanced_3ph_hosting(out_csv=RESULTS_DIR / "sysid_unbalanced_3ph_hosting.csv")
+    q19 = run_q19_stochastic_ev_mobility(out_csv=RESULTS_DIR / "sysid_stochastic_ev_mobility.csv")
+    q21 = run_q21_q22_n4sid_identifiability_and_latency(out_csv=RESULTS_DIR / "sysid_n4sid_identifiability_latency.csv")
     dt = time.perf_counter() - t0
-    print(f"[sprint4_unbalanced_mobility_n4sid] Done in {dt:.2f}s: q5={len(q5)}, q19={len(q19)}, q21_q22={len(q21)}")
+    print(f"[unbalanced_mobility_sysid] Done in {dt:.2f}s: q5={len(q5)}, q19={len(q19)}, q21_q22={len(q21)}")
     return 0
 
 

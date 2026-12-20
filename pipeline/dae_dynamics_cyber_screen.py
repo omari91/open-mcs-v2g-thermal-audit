@@ -303,13 +303,13 @@ def main() -> int:
     import time
 
     t0 = time.perf_counter()
-    lvrt_rows, lvrt_waves = run_q4_q23_lvrt_pll_vsm_audit(out_csv=RESULTS_DIR / "track_d_lvrt_pll_vsm_audit.csv")
-    mad_rows, mad_waves = run_q24_madiot_cyber_blast(out_csv=RESULTS_DIR / "track_d_madiot_cyber_blast.csv")
-    wave_path = RESULTS_DIR / "track_d_dynamic_waveforms.json"
+    lvrt_rows, lvrt_waves = run_q4_q23_lvrt_pll_vsm_audit(out_csv=RESULTS_DIR / "dynamics_lvrt_pll_vsm_audit.csv")
+    mad_rows, mad_waves = run_q24_madiot_cyber_blast(out_csv=RESULTS_DIR / "dynamics_madiot_cyber_blast.csv")
+    wave_path = RESULTS_DIR / "dynamics_waveforms.json"
     wave_path.parent.mkdir(parents=True, exist_ok=True)
     wave_path.write_text(json.dumps({**lvrt_waves, **mad_waves}, indent=2), encoding="utf-8")
     dt = time.perf_counter() - t0
-    print(f"[track_d_dynamic_emt_cyber_audit] Done in {dt:.2f}s: lvrt={len(lvrt_rows)}, madiot={len(mad_rows)}")
+    print(f"[dae_dynamics_cyber_screen] Done in {dt:.2f}s: lvrt={len(lvrt_rows)}, madiot={len(mad_rows)}")
     return 0
 
 
