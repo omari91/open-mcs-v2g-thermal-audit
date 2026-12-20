@@ -54,6 +54,8 @@ This repository houses a cleanroom, vendor-neutral power-systems research worksp
 ```text
 open-mcs-v2g-thermal-audit/
 ├── README.md                              # Project scope, Open-Data & Reproducibility Policy, baselines
+├── LICENSE                                # Apache License, Version 2.0
+├── CONTRIBUTING.md                        # Cleanroom, citation-verification & testing contribution guide
 ├── pyproject.toml                         # Python >=3.11 package & dependency manifest
 ├── .gitignore                             # Ignore venvs, raw downloads, caches, temp outputs
 ├── Makefile                               # setup, test, audit, plots, clean targets
@@ -96,3 +98,10 @@ python data/fetch_open_data.py --list
 # 4. Run pipeline audit entrypoints (full AC & thermal solvers landing in Weeks 2-3)
 make audit
 ```
+
+---
+
+## Contributing & License
+
+- **Contributions:** Please review [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request; all contributions must follow the **Open-Data & IP Cleanroom Policy**, primary-source verification in [`plan/verified_sources.md`](plan/verified_sources.md), and deterministic unit tests (`make test`).
+- **License:** Licensed under the **Apache License, Version 2.0** — see [`LICENSE`](LICENSE) for full terms.

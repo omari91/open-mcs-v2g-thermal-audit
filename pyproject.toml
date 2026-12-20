@@ -7,7 +7,13 @@ name = "open-mcs-v2g-thermal-audit"
 version = "0.1.0"
 description = "Open-data 33 kV megawatt charging hub, GFM BESS, IEC 60076-7 transformer thermal recovery, and FCA curtailment audit"
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.11"
+classifiers = [
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
 dependencies = [
     "pandapower>=3.0.0",
     "simbench>=1.5.0",

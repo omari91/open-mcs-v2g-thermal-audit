@@ -52,6 +52,8 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
     def test_required_cleanroom_files_exist(self) -> None:
         required_paths = [
             "README.md",
+            "LICENSE",
+            "CONTRIBUTING.md",
             "pyproject.toml",
             ".gitignore",
             "Makefile",
@@ -311,6 +313,21 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
         self.assertEqual(metrics.layer_name, "Layer2_V2G_Thermal")
         self.assertEqual(metrics.binding_constraint, "IEC_60076_7_Thermal")
         self.assertEqual(metrics.n_requests_total, 48)
+
+    def test_license_and_contributing_guardrails(self) -> None:
+        license_text = (REPO_ROOT / "LICENSE").read_text(encoding="utf-8")
+        self.assertIn("Apache License", license_text)
+        self.assertIn("Version 2.0, January 2004", license_text)
+        self.assertIn("Copyright 2026 Clifford Omari Ondieki", license_text)
+
+        pyproject_text = (REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        self.assertIn('license = { file = "LICENSE" }', pyproject_text)
+        self.assertIn("License :: OSI Approved :: Apache Software License", pyproject_text)
+
+        contrib_text = (REPO_ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
+        self.assertIn("Open-Data & IP Cleanroom Policy", contrib_text)
+        self.assertIn("plan/verified_sources.md", contrib_text)
+        self.assertIn("Apache-2.0", contrib_text)
 
     def test_future_week_stubs_raise_not_implemented(self) -> None:
         with self.assertRaises(NotImplementedError):
