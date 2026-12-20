@@ -15,7 +15,26 @@
       "PJM_ER27_522"
     ]
   },
+  "n_screened_cases": 44,
+  "n_cleared_e2_cases": 16,
   "n_escalated_cases": 28,
+  "screened_breakdown": {
+    "q1_gamma_phase_transition_dunkelflaute": {
+      "screened": 24,
+      "escalated": 20,
+      "cleared_e2": 4
+    },
+    "dynamics_lvrt_pll_vsm_audit": {
+      "screened": 8,
+      "escalated": 2,
+      "cleared_e2": 6
+    },
+    "vpp_herd_shock_fusion_audit": {
+      "screened": 12,
+      "escalated": 6,
+      "cleared_e2": 6
+    }
+  },
   "escalated_cases": [
     {
       "source_audit": "q1_gamma_phase_transition",

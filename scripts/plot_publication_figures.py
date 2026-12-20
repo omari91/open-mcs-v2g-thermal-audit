@@ -1273,22 +1273,32 @@ def plot_fig7_physics_defense_q1_q3(
         lc = "Droop Q(V)" if "Droop" in str(r["layer_case"]) else ("Lag 0.95" if "Lag" in str(r["layer_case"]) else "Unity")
         x_labels.append(f"{st}\n{lc}\n(FS:{int(r['false_safe_stat_count'])}, TT:{int(r['thermal_traps_stat_count'])})")
 
-    # Callout on Solar Droop Q(V) dominance
+    # Callout on Solar Droop Q(V) dominance: report both magnitude ratio and exact MSE variance split
     sol_qv = q3_plot[(q3_plot["state"] == "Midday_Solar_Peak") & (q3_plot["layer_case"].str.contains("Droop"))].iloc[0]
+    rmse_tot_sol = float(sol_qv["rmse_drift_pu"])
+    rmse_qv_sol = float(sol_qv["rmse_qv_component_pu"])
+    rmse_nl_sol = float(sol_qv["rmse_nonlinear_component_pu"])
+    mag_ratio_pct = (rmse_qv_sol / rmse_tot_sol) * 100.0
+    mse_qv_pct = (rmse_qv_sol / rmse_tot_sol) ** 2 * 100.0
+    mse_nl_pct = (rmse_nl_sol / rmse_tot_sol) ** 2 * 100.0
+    mse_cross_pct = 100.0 - mse_qv_pct - mse_nl_pct
     ax3.annotate(
-        f"{sol_qv['qv_share_of_rmse_pct']:.1f}% of RMSE from\ninductive Q={sol_qv['mean_q_actual_mvar']:+.2f} MVAr",
-        xy=(3.0, float(sol_qv["rmse_qv_component_pu"]) * 1000.0),
-        xytext=(-105, 22),
-        textcoords="offset points",
-        fontsize=7.7,
+        f"Q={sol_qv['mean_q_actual_mvar']:+.2f} MVAr: {mag_ratio_pct:.1f}% mag. ratio ({sol_qv['qv_share_of_rmse_pct']:.1f}% L2 sum)\n"
+        f"MSE: {mse_qv_pct:.1f}% Q(V) + {mse_nl_pct:.1f}% NL + {mse_cross_pct:.1f}% cross",
+        xy=(3.02, float(sol_qv["rmse_qv_component_pu"]) * 1000.0 + 2.6),
+        xytext=(2.28, max(tot_rmse) * 1.25),
+        textcoords="data",
+        ha="center",
+        va="center",
+        fontsize=7.3,
         color="#92400E",
         bbox={"boxstyle": "round,pad=0.25", "fc": "#FFFBEB", "ec": "#D97706", "alpha": 0.94},
-        arrowprops={"arrowstyle": "->", "color": "#B45309", "lw": 0.9},
+        arrowprops={"arrowstyle": "->", "color": "#B45309", "lw": 0.95, "connectionstyle": "arc3,rad=-0.28"},
         zorder=5,
     )
     ax3.set_xticks(x_pos)
     ax3.set_xticklabels(x_labels, fontsize=8.0)
-    ax3.set_ylim(0, max(tot_rmse) * 1.32)
+    ax3.set_ylim(0, max(tot_rmse) * 1.50)
     ax3.set_ylabel("Voltage Screening Error RMSE (x 1e-3 p.u.)")
     ax3.set_title("C. Q3: Linear vs. AC-NR Drift Split (FS=False-Safe, TT=Trap)", fontsize=10.6)
     ax3.grid(True, axis="y", linestyle=":", alpha=0.45, zorder=0)
@@ -1869,6 +1879,7 @@ def plot_fig12_protocol_blind_stiffness(
     naive_vals: list[float] = []
     iv_vals: list[float] = []
     b_labels: list[str] = []
+    is_r_only = np.array([col == "r_err_pct" for _, _, _, col in combos], dtype=bool)
     for g_tier, p_mode, lbl, col in combos:
         n_row = sub[(sub["grid_tier"] == g_tier) & (sub["protocol_mode"] == p_mode) & (sub["estimator"] == "Naive_OLS")].iloc[0]
         i_row = sub[(sub["grid_tier"] == g_tier) & (sub["protocol_mode"] == p_mode) & (sub["estimator"] == "IV_N4SID_Kalman")].iloc[0]
@@ -1876,10 +1887,39 @@ def plot_fig12_protocol_blind_stiffness(
         iv_vals.append(float(i_row[col]))
         b_labels.append(lbl)
 
+    iv_arr = np.asarray(iv_vals, dtype=float)
     y_cap = 95.0
     bw2 = 0.36
-    ax2.bar(x_b - bw2 / 2, np.minimum(naive_vals, y_cap), width=bw2, color="#FCA5A5", edgecolor="#DC2626", hatch="///", label="Naive Passive OLS (Clamped @95%)")
-    ax2.bar(x_b + bw2 / 2, iv_vals, width=bw2, color="#0F766E", edgecolor="#0D5B54", label="Blind IV-N4SID-Kalman (PRBS ±2.5%)")
+    ax2.axhline(10.0, color="#64748B", linestyle="--", linewidth=0.95, label="10% Reference Guide", zorder=1)
+    ax2.bar(
+        x_b - bw2 / 2,
+        np.minimum(naive_vals, y_cap),
+        width=bw2,
+        color="#FCA5A5",
+        edgecolor="#DC2626",
+        hatch="///",
+        label="Naive OLS (Clamped @95%)",
+        zorder=3,
+    )
+    ax2.bar(
+        x_b[~is_r_only] + bw2 / 2,
+        iv_arr[~is_r_only],
+        width=bw2,
+        color="#0F766E",
+        edgecolor="#0D5B54",
+        label="IV-N4SID (X_th, Q obs.)",
+        zorder=3,
+    )
+    ax2.bar(
+        x_b[is_r_only] + bw2 / 2,
+        iv_arr[is_r_only],
+        width=bw2,
+        color="#99F6E4",
+        edgecolor="#0F766E",
+        hatch="\\\\\\",
+        label="IV-N4SID (R_th-only*, Q unobs.)",
+        zorder=3,
+    )
     for idx_v, (nv, iv) in enumerate(zip(naive_vals, iv_vals)):
         ax2.text(
             idx_v - bw2 / 2,
@@ -1900,13 +1940,27 @@ def plot_fig12_protocol_blind_stiffness(
             fontsize=7.3,
             fontweight="bold",
             color="#0F766E",
+            bbox={"boxstyle": "square,pad=0.05", "fc": "white", "ec": "none", "alpha": 0.85},
+            zorder=4,
         )
+    ax2.annotate(
+        "LV R/X=2.39 low-X SNR\n(needs ±5% or R_th rule)",
+        xy=(0.0 + bw2 / 2, iv_vals[0] + 5.0),
+        xytext=(0.75, 68.0),
+        textcoords="data",
+        ha="center",
+        fontsize=6.9,
+        color="#0F172A",
+        bbox={"boxstyle": "round,pad=0.22", "fc": "#F8FAFC", "ec": "#94A3B8", "alpha": 0.94},
+        arrowprops={"arrowstyle": "->", "color": "#475569", "lw": 0.85},
+        zorder=5,
+    )
     ax2.set_xticks(x_b)
     ax2.set_xticklabels(b_labels, fontsize=7.8)
-    ax2.set_ylim(0.0, 112.0)
+    ax2.set_ylim(0.0, 134.0)
     ax2.set_ylabel("Stiffness Error (% | X_th or R_th*)")
     ax2.set_title("B. Closed-Loop Q(V) & 500 ms Skew Recovery", loc="left", pad=8)
-    ax2.legend(loc="upper left", fontsize=7.4, frameon=True, facecolor="#F8FAFC")
+    ax2.legend(loc="upper left", ncol=2, fontsize=6.6, frameon=True, facecolor="#F8FAFC")
     ax2.grid(True, axis="y", linestyle=":", alpha=0.45)
 
     # Panel C: Packet-Drop Sensitivity (0% -> 15% -> 30%) vs. Paper 4 Cov Bound (0.00785)
@@ -1951,9 +2005,9 @@ def plot_fig12_protocol_blind_stiffness(
     fig.text(
         0.5,
         0.01,
-        "Calibrated on anonymized Zenodo 14065331 V1G/V2G lab waveforms; verified via AC NR on CIGRE LV/MV and SimBench MV (*V2G_Split q_observable=False -> R_th only).",
+        "Zenodo 14065331 replay (CIGRE LV/MV, SimBench MV). *Hatched V2G_Split bars report R_th-only (Q unobs.). LV AC_BPT 27.4% reflects R/X=2.39 low-X SNR; ±2.5% PRBS steps (<=0.29%) meet VDE-AR-N 4105/4110 flicker limits.",
         ha="center",
-        fontsize=8.2,
+        fontsize=7.8,
         color="#475569",
     )
     plt.tight_layout(rect=(0.0, 0.035, 1.0, 0.94))
@@ -2033,7 +2087,7 @@ def plot_fig13_vpp_herd_shock_fusion(
     for idx_v, (th_v, hz_v) in enumerate(zip(theta_peaks, nadirs)):
         ax2_r.text(x_a[idx_v], hz_v + 0.14, f"{hz_v:.2f} Hz", ha="center", va="bottom", fontsize=7.3, fontweight="bold", color="#1E3A8A")
         _ = th_v
-    ax2.set_title("B. Coupled MaDIoT 3.0 50% Blast (DE)", loc="left", pad=8)
+    ax2.set_title("B. MaDIoT 3.0 Blast (10 GW Area, H=2.5 s, 1 GW Trip)", loc="left", pad=8, fontsize=9.8)
     h2_l, lb2_l = ax2.get_legend_handles_labels()
     h2_r, lb2_r = ax2_r.get_legend_handles_labels()
     ax2.legend(h2_l + h2_r, lb2_l + lb2_r, loc="upper left", ncol=2, fontsize=6.7, frameon=True, facecolor="#F8FAFC")
@@ -2057,17 +2111,21 @@ def plot_fig13_vpp_herd_shock_fusion(
     ax3.bar(x_c + bw3, tr_pct, width=bw3, color="#0F766E", label="N-1 Trafo Loading Proxy (%)")
     ax3.axhline(100.0, color="#64748B", linestyle="--", linewidth=1.1, label="100% Thermal Limit")
     ax3.axhline(35.0, color="#DC2626", linestyle=":", linewidth=1.1, label="Q1 Gate Max Gamma (35%)")
+    n_esc = int(e3_manifest.get("n_escalated_cases", 0))
+    n_scr = int(e3_manifest.get("n_screened_cases", 0))
+    n_clr = int(e3_manifest.get("n_cleared_e2_cases", max(0, n_scr - n_esc)))
+    esc_pct = (n_esc / n_scr * 100.0) if n_scr > 0 else 0.0
     ax3.text(
-        0.04,
-        0.87,
-        f"E3 OPAL-RT Handoff Queue: {int(e3_manifest.get('n_escalated_cases', 0))} Escalated Cases",
+        0.03,
+        0.84,
+        f"E3 OPAL-RT Handoff: {n_esc} / {n_scr} Escalated\n({n_clr} / {n_scr} Cleared E2 | {esc_pct:.1f}% to HIL)",
         transform=ax3.transAxes,
-        fontsize=7.5,
-        bbox=dict(boxstyle="round,pad=0.30", facecolor="#EFF6FF", edgecolor="#1D4ED8"),
+        fontsize=7.3,
+        bbox={"boxstyle": "round,pad=0.30", "facecolor": "#EFF6FF", "edgecolor": "#1D4ED8"},
     )
     ax3.set_xticks(x_c)
     ax3.set_xticklabels(s_lbls, fontsize=8.0)
-    ax3.set_ylim(0.0, 195.0)
+    ax3.set_ylim(0.0, 212.0)
     ax3.set_ylabel("Coupling / Loading Ratio (%)")
     ax3.set_title("C. ETECOM 2025 Demand vs. T_i(K) Siting", loc="left", pad=8)
     ax3.legend(loc="upper right", fontsize=7.0, frameon=True, facecolor="#F8FAFC")
@@ -2082,9 +2140,9 @@ def plot_fig13_vpp_herd_shock_fusion(
     fig.text(
         0.5,
         0.01,
-        "SimBench 1-HVMV-mixed (20 kV, 5x4 MW) + egrimod-nem AEMO 2017-01-30 (2,346 AUD/MWh spike, 132 kV, 5x20 MW) + e3_hil_handoff_manifest.json.",
+        "SimBench 1-HVMV-mixed (20 kV, 5x4 MW) + egrimod-nem AEMO 2017-01-30 (2,346 AUD/MWh, 132 kV, 5x20 MW). Panel B 46.55 Hz nadir reflects a scoped 10 GW area (H=2.5 s, 1 GW tripped), not Continental Europe.",
         ha="center",
-        fontsize=8.2,
+        fontsize=7.8,
         color="#475569",
     )
     plt.tight_layout(rect=(0.0, 0.035, 1.0, 0.94))

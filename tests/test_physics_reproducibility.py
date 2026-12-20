@@ -1102,6 +1102,8 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
             tmp_path = Path(tmpdir)
             manifest = export_e3_hil_handoff_manifest(results_dir=tmp_path)
             self.assertEqual(manifest["slp_target_tier"], "E3_HIL_PHIL_OPAL_RT")
+            self.assertEqual(manifest["n_screened_cases"], 0)
+            self.assertEqual(manifest["n_cleared_e2_cases"], 0)
             self.assertEqual(manifest["n_escalated_cases"], 0)
             self.assertIn("NERC_Level3_Alert", manifest["acceptance_criteria"]["standards_scope"])
 
@@ -1171,7 +1173,13 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
 
         self.assertEqual(len(f_df), 12)
         self.assertEqual(len(g_df), 12)
-        self.assertGreater(int(e3["n_escalated_cases"]), 0)
+        self.assertEqual(int(e3["n_screened_cases"]), 44)
+        self.assertEqual(int(e3["n_escalated_cases"]), 28)
+        self.assertEqual(int(e3["n_cleared_e2_cases"]), 16)
+        self.assertEqual(
+            int(e3["n_escalated_cases"]) + int(e3["n_cleared_e2_cases"]),
+            int(e3["n_screened_cases"]),
+        )
         self.assertEqual(e3["slp_target_tier"], "E3_HIL_PHIL_OPAL_RT")
 
         for g_name in ("DE_SimBench_20kV_HVMV", "AU_egrimod_NEM_132kV"):

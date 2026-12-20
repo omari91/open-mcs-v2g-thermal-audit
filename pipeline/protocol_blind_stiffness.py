@@ -15,6 +15,22 @@ boundaries without utility admittance matrices (``Y_bus``):
 All dynamic waveforms are loaded cleanly (with anonymized IDs) from public TU Dortmund
 Zenodo 14065331 V1G/V2G lab profiles and validated via exact ``pandapower`` AC Newton-Raphson
 power flow across ``CIGRE LV (0.4 kV)``, ``CIGRE MV (20 kV)``, and ``SimBench 1-MV-rural (20 kV)``.
+
+Engineering Diagnostics & VDE-AR-N 4105/4110 Scope:
+  - **Resistive LV ``AC_BPT_DER`` ``X_th`` SNR Bound (``27.4%`` vs. ``34%`` OLS):** On
+    ``CIGRE LV`` (``0.4 kV``, ``R/X = 2.389``, ``R_th = 1.536``, ``X_th = 0.643`` p.u. on ``1 MVA``),
+    a ``±2.5%`` reactive PRBS perturbation on a ``0.06 MW`` hub (``±0.0015 MVAr``) induces only
+    ``ΔV_Q = 0.00096 p.u.``, which is ``2.4×`` smaller than resistive voltage swings and sits near
+    unmetered ``2.0%`` BTM drift and ``0.4%`` meter quantization (whereas ``DC_BPT`` at ``5%`` drops
+    and low drift reaches ``3.66%``). Pushing LV ``AC_BPT_DER`` ``X_th`` error below ``10%``
+    requires stronger reactive probing (e.g., ``±5%`` PRBS) or an LV-specific ``R_th``-dominant
+    (active-power) identification rule aligned with resistive LV physics.
+  - **VDE-AR-N 4105 / 4110 Flicker & Cross-Talk Limits:** ``±2.5%`` PRBS steps produce rapid
+    voltage excursions of ``0.25%`` (``CIGRE LV`` vs. ``<= 3%`` VDE-AR-N 4105), ``0.29%``
+    (``CIGRE MV``), and ``0.17%`` (``SimBench MV Rural``, both vs. ``<= 2%`` VDE-AR-N 4110),
+    staying well inside ``P_st <= 1.0`` bounds. Multi-inverter cross-talk on shared feeders is
+    avoided by assigning mutually orthogonal Gold/Hadamard PRBS codes or staggered non-overlapping
+    probing windows.
 """
 
 from __future__ import annotations

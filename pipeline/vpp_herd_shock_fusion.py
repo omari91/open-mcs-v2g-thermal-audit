@@ -663,10 +663,15 @@ def export_e3_hil_handoff_manifest(
         with p.open(newline="", encoding="utf-8") as fh:
             return list(csv.DictReader(fh))
 
-    for row in _read_csv_if_exists("q1_gamma_phase_transition.csv"):
-        if row.get("regime") == "Dunkelflaute_Peak" and (
-            float(row["min_eff_scr"]) < 3.5 or float(row["max_pair_gamma"]) >= 0.20
-        ):
+    q1_rows = [
+        row
+        for row in _read_csv_if_exists("q1_gamma_phase_transition.csv")
+        if row.get("regime") == "Dunkelflaute_Peak"
+    ]
+    q1_esc = 0
+    for row in q1_rows:
+        if float(row["min_eff_scr"]) < 3.5 or float(row["max_pair_gamma"]) >= 0.20:
+            q1_esc += 1
             cases.append(
                 {
                     "source_audit": "q1_gamma_phase_transition",
@@ -681,8 +686,11 @@ def export_e3_hil_handoff_manifest(
                 }
             )
 
-    for row in _read_csv_if_exists("dynamics_lvrt_pll_vsm_audit.csv"):
+    dyn_rows = _read_csv_if_exists("dynamics_lvrt_pll_vsm_audit.csv")
+    dyn_esc = 0
+    for row in dyn_rows:
         if row.get("emt_hil_gate_required") == "True":
+            dyn_esc += 1
             cases.append(
                 {
                     "source_audit": "dynamics_lvrt_pll_vsm_audit",
@@ -695,8 +703,11 @@ def export_e3_hil_handoff_manifest(
                 }
             )
 
-    for row in _read_csv_if_exists("vpp_herd_shock_fusion_audit.csv"):
+    vpp_rows = _read_csv_if_exists("vpp_herd_shock_fusion_audit.csv")
+    vpp_esc = 0
+    for row in vpp_rows:
         if row.get("emt_hil_gate_required") == "True":
+            vpp_esc += 1
             cases.append(
                 {
                     "source_audit": "vpp_herd_shock_fusion_audit",
@@ -712,6 +723,25 @@ def export_e3_hil_handoff_manifest(
                     "hil_test_profile": "MaDIoT_3.0_plus_multi_converter_HIL",
                 }
             )
+
+    n_screened = len(q1_rows) + len(dyn_rows) + len(vpp_rows)
+    screened_breakdown = {
+        "q1_gamma_phase_transition_dunkelflaute": {
+            "screened": len(q1_rows),
+            "escalated": q1_esc,
+            "cleared_e2": len(q1_rows) - q1_esc,
+        },
+        "dynamics_lvrt_pll_vsm_audit": {
+            "screened": len(dyn_rows),
+            "escalated": dyn_esc,
+            "cleared_e2": len(dyn_rows) - dyn_esc,
+        },
+        "vpp_herd_shock_fusion_audit": {
+            "screened": len(vpp_rows),
+            "escalated": vpp_esc,
+            "cleared_e2": len(vpp_rows) - vpp_esc,
+        },
+    }
 
     manifest = {
         "schema_version": "1.0.0",
@@ -729,7 +759,10 @@ def export_e3_hil_handoff_manifest(
             "max_rocof_hz_s": 0.5,
             "standards_scope": ["NERC_Level3_Alert", "NOGRR282", "PJM_ER27_522"],
         },
+        "n_screened_cases": n_screened,
+        "n_cleared_e2_cases": n_screened - len(cases),
         "n_escalated_cases": len(cases),
+        "screened_breakdown": screened_breakdown,
         "escalated_cases": cases,
     }
     if out_json is not None:
@@ -756,7 +789,8 @@ def main() -> int:
     dt = time.perf_counter() - t0
     print(
         f"[vpp_herd_shock_fusion] Done in {dt:.2f}s: fusion_rows={len(fusion_rows)}, "
-        f"geo_rows={len(geo_rows)}, e3_escalated={manifest['n_escalated_cases']}"
+        f"geo_rows={len(geo_rows)}, "
+        f"e3_escalated={manifest['n_escalated_cases']}/{manifest['n_screened_cases']}"
     )
     return 0
 
