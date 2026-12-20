@@ -97,7 +97,12 @@ def _prepare_3ph_rural_net(base_net: Any, unbal_pct: float) -> Any:
 def run_q5_unbalanced_3ph_hosting(
     out_csv: Path | None = None,
 ) -> list[dict[str, Any]]:
-    """Q5: Unbalanced 3-phase pandapower.runpp_3ph hosting sweep vs. balanced baseline."""
+    """Q5: Unbalanced 3-phase pandapower.runpp_3ph hosting sweep vs. balanced baseline.
+
+    Engineering Note (Q5): Under 10-30% phase-A feeder skew, phase-A thermal ampacity binds
+    before the statutory 2.0% voltage unbalance factor (VUF) limit is reached, eroding
+    balanced hosting capacity by ~14-23%.
+    """
     import pandapower as pp
 
     base_net = pp.from_json(str(SIMBENCH_DIR / "1-MV-rural--0-sw.json"))
@@ -226,7 +231,12 @@ def run_q19_stochastic_ev_mobility(
     n_trucks: int = 100,
     cfg: FCAConfig = FCAConfig(),
 ) -> list[dict[str, Any]]:
-    """Q19: Monte Carlo individual truck mobility + 40% SoC floor vs. stationary 24 MWh BESS."""
+    """Q19: Monte Carlo individual truck mobility + 40% SoC floor vs. stationary 24 MWh BESS.
+
+    Engineering Note (Q19): Heavy-duty freight shift constraints plus a strict 40% driver
+    commute SoC reserve floor leave vehicle-only V2G unable to guarantee evening N-1
+    thermal compliance, making co-located stationary BESS indispensable.
+    """
     import numpy as np
 
     from pipeline.thermal_fca_audit import _solve_p_for_target_k
@@ -362,7 +372,13 @@ def run_q19_stochastic_ev_mobility(
 
 
 def _identify_rx_iv_n4sid(dp: Any, dq: Any, dv: Any, z_exog: Any | None = None) -> tuple[float, float]:
-    """Identify local Thevenin impedance (R_th, X_th) in MV/kV per-unit (V_nom=1.0) via OLS or IV-N4SID."""
+    """Identify local Thevenin impedance (R_th, X_th) in MV/kV per-unit (V_nom=1.0) via OLS or IV-N4SID.
+
+    Engineering Note (Q21): Closed-loop Q(V) droop (``dQ = K_Q * dV``) makes regressors collinear
+    with measurement/unmetered voltage noise and severely biases naive open-loop N4SID reactance
+    estimates; orthogonal +/-2% PRBS excitation with two-stage ``IV-N4SID`` restores unbiased
+    (R_th, X_th, R/X) identification at negligible voltage ripple.
+    """
     import numpy as np
 
     X = np.column_stack([-dp, -dq])  # linear sensitivity dv ≈ -(R * dP + X * dQ) / S_base (in p.u. of S_base=1.0 MVA)
@@ -380,7 +396,13 @@ def _identify_rx_iv_n4sid(dp: Any, dq: Any, dv: Any, z_exog: Any | None = None) 
 def run_q21_q22_n4sid_identifiability_and_latency(
     out_csv: Path | None = None,
 ) -> list[dict[str, Any]]:
-    """Q21 & Q22: Active Q(V) droop N4SID/IV-N4SID identifiability + OCPP 2.1 latency & BTM drift."""
+    """Q21 & Q22: Active Q(V) droop N4SID/IV-N4SID identifiability + OCPP 2.1 latency & BTM drift.
+
+    Engineering Note (Q22): Enforces the two-tier control split: local PCS CT/PT hardware
+    must own the 20 ms transformer thermal ceiling loop while OCPP 2.1 / ISO 15118-20 manage
+    1-15 min fleet scheduling, preventing 60 s cloud dropouts from admitting unclipped +20%
+    behind-the-meter ramps.
+    """
     import numpy as np
     import pandapower as pp
 

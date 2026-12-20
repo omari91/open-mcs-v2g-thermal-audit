@@ -26,6 +26,10 @@ RESULTS_DIR = REPO_ROOT / "results"
 V_LIMIT_TIGHT_LOW_PU = 0.95
 V_LIMIT_TIGHT_HIGH_PU = 1.05
 V_LIMIT_STAT_HIGH_PU = 1.10
+# Engineering Note (Q2): VDE-AR-N 4105 reactive limit 0.44 * S_rated lies within <0.2%
+# of sqrt(1 - 0.90^2) = 0.4359, preventing active-power curtailment at rated loading.
+# STATCOM-mode Q(V) actively regulates idle and moderate V2G overvoltage below baseline,
+# but high reverse active export on resistive feeders (R/X ~ 1.53) still requires P(V).
 QV_DROOP_Q_MAX_RATIO = 0.44
 
 
@@ -79,7 +83,15 @@ def compute_linear_vs_nr_drift(
     linear_values: Sequence[float],
     nr_values: Sequence[float],
 ) -> tuple[float, float]:
-    """Compute (max_abs_err, rmse) between fast linear Z_bus estimates and full AC NR solves."""
+    """Compute (max_abs_err, rmse) between fast linear Z_bus estimates and full AC NR solves.
+
+    Engineering Note (Q3): Total linear-vs-NR drift decomposes as
+    ``e_tot = e_QV + e_NL``, with ``MSE_tot = MSE_QV + MSE_NL + 2*Cov(e_QV, e_NL)``.
+    During winter load peaks, capacitive Q(V) injection cancels quadratic sag anti-phase
+    (``Cov < 0``), sharpening linear accuracy; during midday solar export, inductive Q(V)
+    absorption adds constructively (``Cov > 0``) and increases apparent loading
+    ``S = sqrt(P^2 + Q^2)``, creating additional voltage-safe thermal traps.
+    """
     if len(linear_values) == 0 or len(linear_values) != len(nr_values):
         raise ValueError(
             f"linear_values and nr_values must be non-empty and equal length, "
@@ -268,7 +280,13 @@ def run_experiment_a_hvmv_split(
     simbench_dir: Path = SIMBENCH_DIR,
     out_csv: Path | None = None,
 ) -> Any:
-    """Experiment A: 20 MW single vs. 5x4 MW coupled/decoupled (+GFM BESS) on SimBench HVMV."""
+    """Experiment A: 20 MW single vs. 5x4 MW coupled/decoupled (+GFM BESS) on SimBench HVMV.
+
+    Engineering Note (Q1): Because ``mean_gamma`` is non-monotonic (one tightly coupled pair
+    can trip an intervening line despite a low mean, whereas high-SCR buses tolerate high
+    coupling), the primary operational siting gate is ``max_pair_gamma < 0.35`` AND
+    ``min_eff_scr >= 8.0``, with ``mean_gamma <= 0.07`` as a conservative passive screen.
+    """
     import copy
     import numpy as np
     import pandas as pd

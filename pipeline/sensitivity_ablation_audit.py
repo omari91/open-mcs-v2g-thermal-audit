@@ -94,7 +94,20 @@ def run_iec60076_7_custom(
     dth_r_override: float | None = None,
     fan_fail_step: int | None = None,
 ) -> dict[str, Any]:
-    """IEC 60076-7:2018 ODE integrator supporting custom gradients and mid-run ONAF fan failure."""
+    """IEC 60076-7:2018 ODE integrator supporting custom gradients and mid-run ONAF fan failure.
+
+    Engineering Notes (Q6-Q8):
+      - Unit identity (Q6): 1.0 F_AA (Kraft 98 deg C normal life = 180,000 h) equals
+        ``(8760 / 180000) * 100% = 4.8667%/yr``. ``fan_fail_step`` models an unrepaired
+        post-fault ONAN transition where 18 h (= 5.14 * tau_o, tau_o = 210 min) decays
+        residual ONAF cooling memory as ``exp(-18 / 3.5) ~= 0.0058`` onto the steady ONAN
+        peak; a repairable 24 h outage hits the same peak hazard while keeping annual LoL
+        near healthy ONAF.
+      - Moisture bubbling (Q7): Standard IEC thresholds depend on paper moisture:
+        140 deg C (~2% dry new paper), 130 deg C (~3% aged), 120 deg C (~4% wet field).
+      - Winding gradient (Q8): Swapping IEC default dTh_r = 26 K for manufacturer 17 K
+        scales absolute LoL ~3-5x while preserving scenario ranks and multi-fold FCA gains.
+    """
     if cooling not in IEC_COOLING_PARAMS:
         raise ValueError(f"Unknown cooling mode {cooling!r}; expected {tuple(IEC_COOLING_PARAMS)}.")
     if dth_r_override is not None and (not math.isfinite(dth_r_override) or dth_r_override <= 0.0):
@@ -180,7 +193,13 @@ def apply_tropical_nights_floor(
     night_floor_c: float,
     uplift_c: float = 3.0,
 ) -> Any:
-    """Apply consecutive heatwave uplift and elevated urban-heat-island nighttime floor."""
+    """Apply consecutive heatwave uplift and elevated urban-heat-island nighttime floor.
+
+    Engineering Note (Q10): Annual DE peak hot-spots are driven by winter cold-snap net-load
+    surges (K_max), whereas the summer PeakWeek + tropical-night floor (25-28 deg C)
+    isolates nocturnal top-oil ratcheting when overnight ambient cooling fails to reset oil
+    temperature before the next daytime peak.
+    """
     if not (math.isfinite(night_floor_c) and math.isfinite(uplift_c)):
         raise ValueError("night_floor_c and uplift_c must be finite.")
     if start_idx < 0 or duration_steps <= 0:
@@ -752,7 +771,16 @@ def run_q9_q27_cross_grid_normalization(
     out_csv: Path | None = None,
     cfg: FCAConfig = FCAConfig(),
 ) -> list[dict[str, Any]]:
-    """Q27 (Equal-K normalization) and Q9 (Climate phase-alignment sweep) for DE vs. AU."""
+    """Q27 (Equal-K normalization) and Q9 (Climate phase-alignment sweep) for DE vs. AU.
+
+    Engineering Notes (Q9, Q27):
+      - Three-tier normalization (Raw AC -> Fixed V = 1.0 p.u. -> Strict Equal-K) separates
+        weak-grid voltage-sag current inflation (I = S / V) from pure ambient climate.
+      - Exponential effective ambient ``T_eff = 6 * log2(mean(2**(T_a / 6)))`` analytically
+        predicts the ``2**(Delta T_eff / 6)`` pure-climate Kraft aging multiplier (Q27).
+      - Afternoon (~16:00) load-ambient phase alignment drives multi-fold higher aging than
+        nocturnal (~04:00) troughs across both climate regimes (Q9).
+    """
     import numpy as np
 
     _, ta_de_8760 = load_brandenburg_2025_weather(WEATHER_CSV)

@@ -47,7 +47,11 @@ def pcc_delta_power_variance(
     """Compute interval-level PCC net delta-power variance with baseline-meter covariance.
 
     Implements ``sigma_{Delta P,t}^2 = sigma_{base,t}^2 + sigma_{meter,t}^2 - 2 Cov(e_base, e_meter)``
-    from the closed-loop M&V qualification framework (`[M2]` in ``plan/verified_sources.md``).
+    from the closed-loop PCC M&V qualification framework (`[M2]`, MDPI Processes 14(23), 3803).
+
+    Engineering Note (Q25): Adopt ``rho = -0.5`` as the conservative default regulatory
+    settlement bound (``rho = 0`` minimum uncalibrated baseline); grant a ``rho = +0.5``
+    variance discount only after block-bootstrapped calibration on live PCC meter residuals.
     """
     if not (math.isfinite(sigma_base) and math.isfinite(sigma_meter) and math.isfinite(cov_base_meter)):
         raise ValueError("All variance/covariance inputs must be finite.")
@@ -73,6 +77,10 @@ def conservative_capacity_bound(
     """Compute lower-confidence qualified flexibility capacity bound ``C_{L,k}`` at the PCC meter.
 
     Implements ``C_{L,k} = max(0, C_{del,k} - z_{1-alpha} * sigma_{C,k})`` (`[M2]`).
+
+    Engineering Note (Q25): Counterfactual baselines must be cryptographically frozen
+    pre-dispatch (T - 15..90 min) with separate ``override_active`` / ``override_reason``
+    telemetry tags so facility thermal interlocks cannot distort settlement baselines.
     """
     if not (math.isfinite(c_delivered_mw) and math.isfinite(sigma_c_mw) and math.isfinite(z_score)):
         raise ValueError("c_delivered_mw, sigma_c_mw, and z_score must all be finite.")

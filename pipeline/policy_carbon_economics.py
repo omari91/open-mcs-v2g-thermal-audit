@@ -66,7 +66,12 @@ def run_q11_fca_floor_sweep(
     out_csv: Path | None = None,
     floors_pct: Sequence[float] = (10.0, 15.0, 25.0, 30.0, 40.0),
 ) -> list[dict[str, Any]]:
-    """Q11: Sweep MITNETZ-style Dunkelflaute minimum-import floor across {10,15,25,30,40}%."""
+    """Q11: Sweep MITNETZ-style Dunkelflaute minimum-import floor across {10,15,25,30,40}%.
+
+    Engineering Note (Q11): Core thermal and dispatch metrics remain invariant across
+    10-40% minimum-import floors whenever K <= 0.98 BESS shaving already holds hub import
+    within contractual bounds during Dunkelflaute windows.
+    """
     import numpy as np
 
     _, ta_8760 = load_brandenburg_2025_weather(WEATHER_CSV)
@@ -198,7 +203,12 @@ def run_q15_q28_forecast_foresight_gap(
     out_csv: Path | None = None,
     cfg: FCAConfig = FCAConfig(),
 ) -> list[dict[str, Any]]:
-    """Q15 & Q28: Dynamic real-time full-foresight vs. noisy 24 h rolling causal MPC & static D-1 bands."""
+    """Q15 & Q28: Dynamic real-time full-foresight vs. noisy 24 h rolling causal MPC & static D-1 bands.
+
+    Engineering Notes (Q15, Q28): Frozen static ``07:00 D-1 + 90-min`` envelopes waste orders
+    of magnitude more energy curtailment than causal 24 h rolling feedback, which retains most
+    of the dynamic thermal-deferral benefit even under 5-15% forecast error.
+    """
     import numpy as np
 
     _, ta_8760 = load_brandenburg_2025_weather(WEATHER_CSV)
@@ -391,6 +401,9 @@ def run_q26_lmce_carbon_audit(
 
     Uses a stylized 3-tier marginal emissions proxy calibrated to residual-load / demand quantiles
     rather than live SMARD or AEMO generator-level marginal emissions telemetry.
+
+    Engineering Note (Q26): Illustrates the tariff-vs.-carbon paradox where cheapest off-peak
+    night charging aligns with high-carbon marginal fossil stacks unless dispatched carbon-aware.
     """
     import numpy as np
 
@@ -475,7 +488,14 @@ def run_q20_capped_life_wear_frontier(
     out_csv: Path | None = None,
     trafo_capex_usd: float = 2_000_000.0,
 ) -> list[dict[str, Any]]:
-    """Q20: 40-yr/50-yr life cap + WACC discount rate sensitivity on DE N1_Congested_25MVA."""
+    """Q20: 40-yr/50-yr life cap + WACC discount rate sensitivity on DE N1_Congested_25MVA.
+
+    Engineering Notes (Q12, Q20): Real power transformers hit mechanical, gasket, and bushing
+    end-of-life around 40-50 yr (2.0-2.5%/yr minimum economic depreciation floor), so uncapped
+    thermal extrapolations overstate deferral credits. ``CRF(r, L)`` deferral alone does not
+    amortize full BESS capex; bankability depends on stacked FCR/aFRR/arbitrage revenue (~83-91%
+    retained under MITNETZ caps) and avoiding 44-144+ week LPT replacement queues.
+    """
     lol_flat = 12.7645
     lol_fca = 0.4341
     mwh_flex = 3592.52

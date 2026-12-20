@@ -530,7 +530,13 @@ def simulate_mitnetz_fca_ems(
     rated_mw: float = DEFAULT_RATED_HUB_MW,
     dt_step_h: float = 1.0,
 ) -> dict[str, Any]:
-    """Run chronological MITNETZ-style FCA + voltage-bounded GFM BESS + V2G EMS."""
+    """Run chronological MITNETZ-style FCA + voltage-bounded GFM BESS + V2G EMS.
+
+    Engineering Note (Q13): Enforcing the single-hub ``k_recharge_cap`` (K_recharge <= 0.98)
+    alongside the 6%/min scheduled ramp clamp eliminates local post-FCA rebound spikes;
+    multi-hub feeders require price-staggered or randomized recovery offsets or continuous
+    DIE operating bands to prevent synchronized corridor unlock surges.
+    """
     import numpy as np
 
     n = len(p_raw_arr)
@@ -706,6 +712,11 @@ def compute_wear_indifference_frontier(
     Note: 3,500 EFC (80% DoD), the 1.45x nonlinear wAh wear multiplier, and the 9%
     optimal-SoC calendar life-extension credit are parametric sensitivity bounds rather
     than OEM datasheet-derived constants.
+
+    Engineering Notes (Q16-Q17): High-pass 20% flywheel hybridization trims cyclic LFP fade
+    on rapid pulse duties (up to 45%) but saturates on slow multi-hour diurnal peak shaving;
+    chemistry suitability separates bulk LFP (1-4 h shaving), high-wear deep-DoD NMC, and
+    optimal-SoC calendar-extended regimes.
     """
     if not (math.isfinite(avoided_lol_pct_yr) and math.isfinite(annual_flex_throughput_mwh)):
         raise ValueError("avoided_lol_pct_yr and annual_flex_throughput_mwh must be finite.")

@@ -11,7 +11,10 @@ isolating where quasi-static RMS Newton-Raphson power flow is insufficient:
 
 Scope boundary: Reduced-order positive-sequence DAE pre-HIL screening only (not a full
 three-phase EMT study). E3 real-time hardware-in-the-loop (OPAL-RT) and E4 live field trials remain
-outside software simulation and are explicitly flagged when converter-to-S_sc exceeds 0.30 or SCR < 3.0.
+outside software simulation. Actionable E3 EMT/HIL escalation gate (Q4, Q29): escalate
+whenever (1) ``min_eff_scr < 3.5`` or converter-to-S_sc > 0.30, (2) clustered converters
+share ``mean_gamma >= 0.20``, or (3) sub-cycle PLL/protection-relay certification
+(NOGRR282, PJM ER27-522, NERC Project 2026-02/03) is required.
 """
 
 from __future__ import annotations
@@ -58,7 +61,12 @@ def simulate_lvrt_converter_case(
     d_vsm_pu: float = 25.0,
     x_v_pu: float = 0.15,
 ) -> dict[str, Any]:
-    """Integrate 4-state GFL SRF-PLL or 2-state GFM VSM through a 150 ms 0.25 p.u. LVRT sag."""
+    """Integrate 4-state GFL SRF-PLL or 2-state GFM VSM through a 150 ms 0.25 p.u. LVRT sag.
+
+    Engineering Note (Q23): Bridging a 1 s grid fault requires minimal energy (~3-8 kWh at
+    a 20 MW hub), so converter synchronism stability (GFM VSM vs. GFL PLL loss-of-synchronism)
+    rather than BESS energy capacity is the binding fault ride-through constraint.
+    """
     import numpy as np
     from scipy.integrate import solve_ivp
 
@@ -210,7 +218,13 @@ def simulate_madiot_frequency_case(
     t_end: float = 20.0,
     t_attack: float = 1.0,
 ) -> dict[str, Any]:
-    """Simulate regional 50 Hz swing + turbine-governor frequency trajectory under MaDIoT 3.0."""
+    """Simulate regional 50 Hz swing + turbine-governor frequency trajectory under MaDIoT 3.0.
+
+    Engineering Note (Q24): Against synchronized 25-50% EVSE load-altering attacks,
+    the 6%/min ramp clamp and autonomous P(f) droop must be enforced in non-overridable
+    local inverter firmware rather than cloud telemetry to prevent 49.2 Hz UFLS and
+    >= 0.5 Hz/s RoCoF trips.
+    """
     import numpy as np
     from scipy.integrate import solve_ivp
 

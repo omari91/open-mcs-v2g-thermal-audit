@@ -70,6 +70,10 @@ VESUVIO_DE_2035_MEDIUM_FALLBACK: dict[str, float] = {
     "share_lh_route": 0.176,
 }
 
+# Engineering Note (Q18): Transformer oil (150-210 min) and winding (7-10 min) thermal
+# time constants low-pass-filter 0.2-12 Hz GPU training pulses (-20 dB/dec above ~0.002 Hz),
+# but unsmoothed 0.225-1.0 square pulses carry a +40% K_rms^2 ohmic copper-loss premium
+# over arithmetic mean K unless absorbed by an upstream UPS/flywheel/supercapacitor stage.
 AI_PULSE_IDLE_FLOOR_FRAC: float = 0.225  # Within empirical 20-25% AI training checkpoint dip.
 
 
@@ -122,6 +126,12 @@ class HybridStorageConfig:
 
     Parameterizes `20%` kinetic flywheel + `80%` LFP sharing with `0-45%` LFP fade
     reduction and polyanionic Na-ion `NFPP` UPS boundary decoupling (`[A1]`, `[A2]`).
+
+    Engineering Notes (Q16-Q17): The 20% flywheel (4-20 ms response, ~15 min window,
+    100k+ cycles) achieves up to 45% LFP fade reduction strictly on high-frequency pulses
+    (AI checkpoints, FCR/AGC, rapid MCS steps) and saturates on slow 2-6 h diurnal shaving.
+    LFP fits 1-4 h peak shaving, NMC faces steep wear at deep daily DoD, and polyanionic
+    Na-ion (NFPP) decouples high-rate 4C-6C UPS ride-through from bulk stationary storage.
     """
 
     flywheel_power_share: float = 0.20
@@ -285,7 +295,14 @@ def build_duty_cycle_profile(
     vesuvio_csv: Path | None = None,
     enefg_heat_pump_uplift_pct: float = 0.0,
 ) -> list[float]:
-    """Construct deterministic MW duty-cycle curve grounded in NREL HDEV and VESUVIO DE data."""
+    """Construct deterministic MW duty-cycle curve grounded in NREL HDEV and VESUVIO DE data.
+
+    Engineering Note (Q14): Modeling ``enefg_heat_pump_uplift_pct`` (~6% EnEfG Sec. 11 uplift)
+    captures the electrical load added when upgrading 25-35 deg C air or 50-60 deg C DLC
+    waste heat to 80-120 deg C district heating, exposing a statutory-vs-thermal conflict
+    on congested 25 MVA corridors unless paired with BESS/FCA (partially eased by Dec 2026
+    Bundestag reporting and threshold relief).
+    """
     if scenario_id not in SCENARIO_IDS:
         raise ValueError(f"Unknown scenario_id {scenario_id!r}; expected one of {SCENARIO_IDS}.")
     if isinstance(n_intervals, bool) or n_intervals <= 0:
