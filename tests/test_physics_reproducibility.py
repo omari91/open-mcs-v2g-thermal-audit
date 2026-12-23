@@ -886,8 +886,25 @@ class TestDay1CleanroomGuardrails(unittest.TestCase):
 
     def test_track_c_citation_and_manuscript_cleanroom(self) -> None:
         cff_text = (REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8")
-        for token in ("cff-version: 1.2.0", "Apache-2.0", "1.0.0", "10.1109/ETECOM66111.2025.11318989", "10.1109/ETECOM71863.2026.11811307"):
+        for token in (
+            "cff-version: 1.2.0",
+            "Apache-2.0",
+            "1.0.0",
+            'date-released: "2026-12-20"',
+            "10.1109/ETECOM66111.2025.11318989",
+            "10.1109/ETECOM71863.2026.11811307",
+        ):
             self.assertIn(token, cff_text)
+
+        zen = json.loads((REPO_ROOT / ".zenodo.json").read_text(encoding="utf-8"))
+        self.assertEqual(zen["upload_type"], "software")
+        self.assertEqual(zen["license"], "Apache-2.0")
+        self.assertIn("Ondieki, Clifford Omari", zen["creators"][0]["name"])
+        rel_ids = {r["identifier"]: r for r in zen["related_identifiers"]}
+        for doi in ("10.1109/ETECOM66111.2025.11318989", "10.1109/ETECOM71863.2026.11811307"):
+            self.assertIn(doi, rel_ids)
+            self.assertEqual(rel_ids[doi]["relation"], "continues")
+
         ms_path = REPO_ROOT / "docs" / "manuscript-draft-v1.md"
         if ms_path.is_file():
             ms_text = ms_path.read_text(encoding="utf-8")

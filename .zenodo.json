@@ -1,0 +1,37 @@
+{
+  "title": "open-mcs-v2g-thermal-audit: Open-Data Sub-Transmission Coupling, GFM BESS, IEC 60076-7 Thermal Aging, and Flexible Connection Audit",
+  "upload_type": "software",
+  "license": "Apache-2.0",
+  "description": "Reproducible, vendor-neutral, open-data power-systems benchmark evaluating where distributed sub-transmission siting (20–33 kV), grid-forming (GFM) BESS, bidirectional megawatt charging (MCS / V2G), and linear Z_bus hosting maps succeed—and where mutual corridor impedance, IEC 60076-7 transformer thermal aging, Q(V) droop nonlinearity, three-phase asymmetry, ISO 15118-20 / OCPP 2.1 telemetry dropouts, and MaDIoT 3.0 VPP herd-shocks impose secondary bottlenecks. Built exclusively on public open datasets (SimBench, CIGRE LV/MV, egrimod-nem, AEMO MMSDM 2017, Berlin-Brandenburg 2025 Open-Meteo, NREL HDEV, Fraunhofer VESUVIO, TU Dortmund Zenodo 14065331), including 13 publication figures, 42 deterministic unit tests, a local stdio MCP server, and an E3 OPAL-RT HIL handoff manifest (28/44 cases escalated; physical E3 HIL and E4 field trials outside software scope).",
+  "creators": [
+    {
+      "name": "Ondieki, Clifford Omari",
+      "affiliation": "IU International University of Applied Sciences, Erfurt, Germany"
+    }
+  ],
+  "keywords": [
+    "power-systems",
+    "megawatt-charging-system",
+    "vehicle-to-grid",
+    "grid-forming-inverters",
+    "iec-60076-7",
+    "transformer-thermal-aging",
+    "flexible-connection-agreements",
+    "simbench",
+    "pandapower"
+  ],
+  "related_identifiers": [
+    {
+      "scheme": "doi",
+      "identifier": "10.1109/ETECOM66111.2025.11318989",
+      "relation": "continues",
+      "resource_type": "publication-conferencepaper"
+    },
+    {
+      "scheme": "doi",
+      "identifier": "10.1109/ETECOM71863.2026.11811307",
+      "relation": "continues",
+      "resource_type": "publication-conferencepaper"
+    }
+  ]
+}

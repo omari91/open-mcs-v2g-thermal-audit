@@ -3,7 +3,7 @@ title: "open-mcs-v2g-thermal-audit: Open-Data Sub-Transmission Coupling, GFM BES
 message: "If you use this software or benchmark dataset in academic research, please cite both this software repository and the foundational IEEE ETECOM publications."
 type: software
 version: 1.0.0
-date-released: 2026-12-20
+date-released: "2026-12-20"
 license: Apache-2.0
 repository-code: "https://github.com/omari91/open-mcs-v2g-thermal-audit"
 authors:
